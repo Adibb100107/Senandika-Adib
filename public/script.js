@@ -1,0 +1,1878 @@
+document.addEventListener("DOMContentLoaded", () => {
+  /* =========================================================
+     1. DATA LOTTIE VEKTOR (CINCIN ORBIT & PELITA CAHAYA)
+     ========================================================= */
+  const LOTTIE_CELESTIAL_ORB = {
+    v: "5.7.4",
+    fr: 30,
+    ip: 0,
+    op: 90,
+    w: 120,
+    h: 120,
+    nm: "CelestialOrb",
+    ddd: 0,
+    assets: [],
+    layers: [
+      {
+        ddd: 0,
+        ind: 1,
+        ty: 4,
+        nm: "OuterRing",
+        sr: 1,
+        ks: {
+          o: {
+            a: 1,
+            k: [
+              { t: 0, s: [35], e: [85] },
+              { t: 45, s: [85], e: [35] },
+              { t: 90, s: [35] },
+            ],
+          },
+          r: { a: 0, k: 0 },
+          p: { a: 0, k: [60, 60, 0] },
+          a: { a: 0, k: [0, 0, 0] },
+          s: {
+            a: 1,
+            k: [
+              { t: 0, s: [86, 86, 100], e: [106, 106, 100] },
+              { t: 45, s: [106, 106, 100], e: [86, 86, 100] },
+              { t: 90, s: [86, 86, 100] },
+            ],
+          },
+        },
+        ao: 0,
+        shapes: [
+          {
+            ty: "gr",
+            nm: "RingGroup",
+            mn: "ADBE Vector Group",
+            it: [
+              {
+                ty: "el",
+                d: 1,
+                p: { a: 0, k: [0, 0] },
+                s: { a: 0, k: [76, 76] },
+                nm: "Ellipse",
+                mn: "ADBE Vector Shape - Ellipse",
+              },
+              {
+                ty: "st",
+                c: { a: 0, k: [0.976, 0.886, 0.686, 1] },
+                o: { a: 0, k: 80 },
+                w: { a: 0, k: 2 },
+                lc: 2,
+                lj: 2,
+                ml: 4,
+                nm: "Stroke",
+                mn: "ADBE Vector Graphic - Stroke",
+              },
+              {
+                ty: "tr",
+                p: { a: 0, k: [0, 0] },
+                a: { a: 0, k: [0, 0] },
+                s: { a: 0, k: [100, 100] },
+                r: { a: 0, k: 0 },
+                o: { a: 0, k: 100 },
+                sk: { a: 0, k: 0 },
+                sa: { a: 0, k: 0 },
+              },
+            ],
+          },
+        ],
+        ip: 0,
+        op: 90,
+        st: 0,
+      },
+      {
+        ddd: 0,
+        ind: 2,
+        ty: 4,
+        nm: "OrbitDot",
+        sr: 1,
+        ks: {
+          o: { a: 0, k: 95 },
+          r: {
+            a: 1,
+            k: [
+              { t: 0, s: [0], e: [360] },
+              { t: 90, s: [360] },
+            ],
+          },
+          p: { a: 0, k: [60, 60, 0] },
+          a: { a: 0, k: [0, 0, 0] },
+          s: { a: 0, k: [100, 100, 100] },
+        },
+        ao: 0,
+        shapes: [
+          {
+            ty: "gr",
+            nm: "PlanetGroup",
+            mn: "ADBE Vector Group",
+            it: [
+              {
+                ty: "el",
+                d: 1,
+                p: { a: 0, k: [0, -38] },
+                s: { a: 0, k: [9, 9] },
+                nm: "Dot",
+                mn: "ADBE Vector Shape - Ellipse",
+              },
+              {
+                ty: "fl",
+                c: { a: 0, k: [0.976, 0.886, 0.686, 1] },
+                o: { a: 0, k: 100 },
+                r: 1,
+                nm: "Fill",
+                mn: "ADBE Vector Graphic - Fill",
+              },
+              {
+                ty: "tr",
+                p: { a: 0, k: [0, 0] },
+                a: { a: 0, k: [0, 0] },
+                s: { a: 0, k: [100, 100] },
+                r: { a: 0, k: 0 },
+                o: { a: 0, k: 100 },
+                sk: { a: 0, k: 0 },
+                sa: { a: 0, k: 0 },
+              },
+            ],
+          },
+        ],
+        ip: 0,
+        op: 90,
+        st: 0,
+      },
+      {
+        ddd: 0,
+        ind: 3,
+        ty: 4,
+        nm: "CenterCore",
+        sr: 1,
+        ks: {
+          o: {
+            a: 1,
+            k: [
+              { t: 0, s: [65], e: [100] },
+              { t: 45, s: [100], e: [65] },
+              { t: 90, s: [65] },
+            ],
+          },
+          r: { a: 0, k: 0 },
+          p: { a: 0, k: [60, 60, 0] },
+          a: { a: 0, k: [0, 0, 0] },
+          s: {
+            a: 1,
+            k: [
+              { t: 0, s: [85, 85, 100], e: [115, 115, 100] },
+              { t: 45, s: [115, 115, 100], e: [85, 85, 100] },
+              { t: 90, s: [85, 85, 100] },
+            ],
+          },
+        },
+        ao: 0,
+        shapes: [
+          {
+            ty: "gr",
+            nm: "CoreGroup",
+            mn: "ADBE Vector Group",
+            it: [
+              {
+                ty: "el",
+                d: 1,
+                p: { a: 0, k: [0, 0] },
+                s: { a: 0, k: [16, 16] },
+                nm: "Core",
+                mn: "ADBE Vector Shape - Ellipse",
+              },
+              {
+                ty: "fl",
+                c: { a: 0, k: [0.976, 0.886, 0.686, 1] },
+                o: { a: 0, k: 100 },
+                r: 1,
+                nm: "Fill",
+                mn: "ADBE Vector Graphic - Fill",
+              },
+              {
+                ty: "tr",
+                p: { a: 0, k: [0, 0] },
+                a: { a: 0, k: [0, 0] },
+                s: { a: 0, k: [100, 100] },
+                r: { a: 0, k: 0 },
+                o: { a: 0, k: 100 },
+                sk: { a: 0, k: 0 },
+                sa: { a: 0, k: 0 },
+              },
+            ],
+          },
+        ],
+        ip: 0,
+        op: 90,
+        st: 0,
+      },
+    ],
+  };
+
+  /* =========================================================
+     2. PANEL ILUSTRASI SUASANA CERITA
+     ========================================================= */
+  function getSceneArtSVG(type, accent = "#7aa2f7") {
+    const safeAccent = /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : "#7aa2f7";
+    switch (type) {
+      case "four-stars":
+        return `
+          <svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" class="webtoon-svg-frame">
+            <defs>
+              <radialGradient id="gStars" cx="50%" cy="45%" r="65%">
+                <stop offset="0%" stop-color="#2b2113"/>
+                <stop offset="100%" stop-color="#0b0d14"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="340" fill="url(#gStars)"/>
+            <polyline points="220,165 340,115 470,135 585,95" fill="none" stroke="#f9e2af" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 6"/>
+            <circle cx="220" cy="165" r="7" fill="#f9e2af"/>
+            <circle cx="220" cy="165" r="22" fill="#f9e2af" fill-opacity="0.16"/>
+            <text x="220" y="200" text-anchor="middle" fill="#f9e2af" font-size="13" font-family="Plus Jakarta Sans, sans-serif">DIRA</text>
+            <circle cx="340" cy="115" r="7" fill="#f9e2af"/>
+            <circle cx="340" cy="115" r="22" fill="#f9e2af" fill-opacity="0.16"/>
+            <text x="340" y="150" text-anchor="middle" fill="#f9e2af" font-size="13" font-family="Plus Jakarta Sans, sans-serif">AULIA</text>
+            <circle cx="470" cy="135" r="7" fill="#f9e2af"/>
+            <circle cx="470" cy="135" r="22" fill="#f9e2af" fill-opacity="0.16"/>
+            <text x="470" y="170" text-anchor="middle" fill="#f9e2af" font-size="13" font-family="Plus Jakarta Sans, sans-serif">DION</text>
+            <circle cx="585" cy="95" r="7" fill="#f9e2af"/>
+            <circle cx="585" cy="95" r="22" fill="#f9e2af" fill-opacity="0.16"/>
+            <text x="585" y="130" text-anchor="middle" fill="#f9e2af" font-size="13" font-family="Plus Jakarta Sans, sans-serif">EZZY</text>
+            <path d="M0,290 Q400,245 800,295 L800,340 L0,340 Z" fill="#080a10"/>
+          </svg>
+        `;
+      case "rain-cafe":
+        return `
+          <svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" class="webtoon-svg-frame">
+            <defs>
+              <linearGradient id="gRain" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#191328"/>
+                <stop offset="100%" stop-color="#0b101d"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="340" fill="url(#gRain)"/>
+            <rect x="140" y="45" width="520" height="240" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+            <line x1="400" y1="45" x2="400" y2="285" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+            <circle cx="260" cy="140" r="34" fill="${safeAccent}" fill-opacity="0.22"/>
+            <circle cx="530" cy="175" r="46" fill="#f9e2af" fill-opacity="0.16"/>
+            <line x1="210" y1="75" x2="195" y2="120" stroke="#aeb6d4" stroke-opacity="0.35" stroke-width="1.5"/>
+            <line x1="330" y1="90" x2="315" y2="145" stroke="#aeb6d4" stroke-opacity="0.35" stroke-width="1.5"/>
+            <line x1="480" y1="70" x2="465" y2="125" stroke="#aeb6d4" stroke-opacity="0.35" stroke-width="1.5"/>
+            <line x1="590" y1="100" x2="575" y2="155" stroke="#aeb6d4" stroke-opacity="0.35" stroke-width="1.5"/>
+          </svg>
+        `;
+      case "paper-lanterns":
+        return `
+          <svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" class="webtoon-svg-frame">
+            <defs>
+              <linearGradient id="gLantern" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#121024"/>
+                <stop offset="100%" stop-color="#22172b"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="340" fill="url(#gLantern)"/>
+            <g fill="#f9e2af">
+              <rect x="230" y="150" width="26" height="34" rx="8" fill-opacity="0.85"/>
+              <circle cx="243" cy="167" r="36" fill-opacity="0.14"/>
+              <rect x="395" y="95" width="32" height="42" rx="10" fill-opacity="0.95"/>
+              <circle cx="411" cy="116" r="48" fill-opacity="0.18"/>
+              <rect x="555" y="165" width="24" height="32" rx="8" fill-opacity="0.8"/>
+              <circle cx="567" cy="181" r="34" fill-opacity="0.14"/>
+            </g>
+            <path d="M0,285 Q240,260 460,288 T800,275 L800,340 L0,340 Z" fill="#090b12"/>
+          </svg>
+        `;
+      case "sunrise-peak":
+        return `
+          <svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" class="webtoon-svg-frame">
+            <defs>
+              <linearGradient id="gDawn" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0d1726"/>
+                <stop offset="65%" stop-color="#1d2d3d"/>
+                <stop offset="100%" stop-color="#f9e2af" stop-opacity="0.35"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="340" fill="url(#gDawn)"/>
+            <circle cx="400" cy="225" r="68" fill="#f9e2af" fill-opacity="0.32"/>
+            <polygon points="80,340 290,175 490,340" fill="#0b111c"/>
+            <polygon points="310,340 535,155 760,340" fill="#080d16"/>
+          </svg>
+        `;
+      default:
+        return `
+          <svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" class="webtoon-svg-frame">
+            <defs>
+              <linearGradient id="gCity" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#080c18"/>
+                <stop offset="100%" stop-color="#141d36"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="340" fill="url(#gCity)"/>
+            <circle cx="615" cy="82" r="28" fill="#f9e2af" fill-opacity="0.85"/>
+            <circle cx="615" cy="82" r="62" fill="#f9e2af" fill-opacity="0.14"/>
+            <rect x="90" y="160" width="75" height="180" fill="#090d18"/>
+            <rect x="180" y="120" width="95" height="220" fill="#0b101e"/>
+            <rect x="295" y="175" width="80" height="165" fill="#090d18"/>
+            <rect x="395" y="105" width="110" height="235" fill="#0c1222"/>
+            <rect x="525" y="150" width="85" height="190" fill="#090d18"/>
+            <rect x="625" y="135" width="95" height="205" fill="#0b101e"/>
+            <rect x="205" y="145" width="12" height="12" fill="${safeAccent}" fill-opacity="0.7"/>
+            <rect x="425" y="135" width="14" height="14" fill="#f9e2af" fill-opacity="0.75"/>
+            <rect x="455" y="170" width="14" height="14" fill="${safeAccent}" fill-opacity="0.65"/>
+          </svg>
+        `;
+    }
+  }
+
+  /* =========================================================
+     3. VANTA.JS 3D FOG & PARTIKEL KUNANG-KUNANG
+     ========================================================= */
+  let vantaEffect = null;
+
+  function hexToInt(hex) {
+    return parseInt(String(hex || "#090d1a").replace("#", ""), 16);
+  }
+
+  function updateVantaAtmosphere(bgHex, accentHex) {
+    if (window.VANTA && window.VANTA.FOG) {
+      try {
+        if (!vantaEffect) {
+          vantaEffect = window.VANTA.FOG({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.0,
+            minWidth: 200.0,
+            highlightColor: hexToInt(accentHex || "#7aa2f7"),
+            midtoneColor: 0x161b30,
+            lowlightColor: hexToInt(bgHex || "#090d1a"),
+            baseColor: hexToInt(bgHex || "#090d1a"),
+            blurFactor: 0.65,
+            speed: 1.1,
+            zoom: 0.85,
+          });
+        } else {
+          vantaEffect.setOptions({
+            highlightColor: hexToInt(accentHex || "#7aa2f7"),
+            lowlightColor: hexToInt(bgHex || "#090d1a"),
+            baseColor: hexToInt(bgHex || "#090d1a"),
+          });
+        }
+      } catch {
+        // Fallback jika WebGL tidak aktif
+      }
+    }
+  }
+
+  const cursorGlow = document.getElementById("cursor-glow");
+  const cursorRing = document.getElementById("cursor-ring");
+  let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  let ringPos = { x: mouse.x, y: mouse.y };
+
+  window.addEventListener("mousemove", (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    if (cursorGlow) {
+      cursorGlow.style.left = `${mouse.x}px`;
+      cursorGlow.style.top = `${mouse.y}px`;
+    }
+  });
+
+  function animateCursor() {
+    ringPos.x += (mouse.x - ringPos.x) * 0.16;
+    ringPos.y += (mouse.y - ringPos.y) * 0.16;
+    if (cursorRing) {
+      cursorRing.style.left = `${ringPos.x}px`;
+      cursorRing.style.top = `${ringPos.y}px`;
+    }
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  const canvas = document.getElementById("atmosphere-canvas");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  let bloomBoost = 0;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  class Firefly {
+    constructor() {
+      this.reset(true);
+    }
+    reset(initial = false) {
+      this.x = Math.random() * canvas.width;
+      this.y = initial ? Math.random() * canvas.height : canvas.height + 20;
+      this.size = Math.random() * 2 + 0.7;
+      this.speedY = -(Math.random() * 0.32 + 0.1);
+      this.angle = Math.random() * Math.PI * 2;
+      this.wobbleSpeed = Math.random() * 0.018 + 0.006;
+      this.alpha = Math.random() * 0.55 + 0.2;
+      this.pulsePhase = Math.random() * Math.PI * 2;
+    }
+    update() {
+      this.angle += this.wobbleSpeed;
+      this.pulsePhase += 0.025;
+      this.x += Math.sin(this.angle) * 0.4;
+      this.y += this.speedY - bloomBoost * 0.5;
+      if (this.y < -20) this.reset(false);
+    }
+    draw() {
+      const dynamicAlpha =
+        this.alpha * (0.65 + 0.35 * Math.sin(this.pulsePhase));
+      const radius = this.size + bloomBoost * 1.3;
+      ctx.beginPath();
+      const grad = ctx.createRadialGradient(
+        this.x,
+        this.y,
+        0,
+        this.x,
+        this.y,
+        radius * 4,
+      );
+      grad.addColorStop(0, `hsla(45, 92%, 78%, ${dynamicAlpha})`);
+      grad.addColorStop(1, `hsla(45, 92%, 60%, 0)`);
+      ctx.fillStyle = grad;
+      ctx.arc(this.x, this.y, radius * 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < (window.innerWidth < 640 ? 28 : 55); i++) {
+    particles.push(new Firefly());
+  }
+
+  function renderAtmosphere() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p) => {
+      p.update();
+      p.draw();
+    });
+    requestAnimationFrame(renderAtmosphere);
+  }
+  renderAtmosphere();
+
+  /* =========================================================
+     4. STATE, KENYAMANAN BACA & GULIR OTOMATIS
+     ========================================================= */
+  let state = {
+    chapters: [],
+    currentIndex: Number(localStorage.getItem("adib_last_chapter_idx")) || 0,
+    readEpisodes: JSON.parse(
+      localStorage.getItem("adib_read_episodes") || "[]",
+    ),
+    likedEpisodes: JSON.parse(
+      localStorage.getItem("adib_liked_episodes") || "[]",
+    ),
+    activeCategoryFilter: "ALL",
+    lanternCount: 64,
+    whispers: [],
+    verifiedPin: "",
+    autoScrollSpeed: 0,
+  };
+
+  function formatChapterLabel(rawLabel) {
+    const str = String(rawLabel || "").trim();
+    if (/SEASON FINALE/i.test(str)) return "BAB X • PENUTUP";
+    return str.replace(/^EPISODE\s*/i, "BAB ");
+  }
+
+  function markEpisodeAsRead(id) {
+    if (!id || state.readEpisodes.includes(id)) return;
+    state.readEpisodes.push(id);
+    localStorage.setItem(
+      "adib_read_episodes",
+      JSON.stringify(state.readEpisodes),
+    );
+  }
+
+  const sizes = ["size-sm", "size-md", "size-lg"];
+  let currentSizeIdx = Number(localStorage.getItem("adib_font_size_idx") || 1);
+  let isSansMode = localStorage.getItem("adib_font_family") === "sans";
+
+  function applyReaderPreferences() {
+    document.body.classList.remove("size-sm", "size-md", "size-lg");
+    document.body.classList.add(sizes[currentSizeIdx]);
+
+    const fontBtn = document.getElementById("font-family-btn");
+    if (isSansMode) {
+      document.body.classList.add("font-sans-mode");
+      if (fontBtn) fontBtn.textContent = "Aa Sans";
+    } else {
+      document.body.classList.remove("font-sans-mode");
+      if (fontBtn) fontBtn.textContent = "Aa Serif";
+    }
+  }
+  applyReaderPreferences();
+
+  document.getElementById("font-family-btn")?.addEventListener("click", () => {
+    isSansMode = !isSansMode;
+    localStorage.setItem("adib_font_family", isSansMode ? "sans" : "serif");
+    applyReaderPreferences();
+  });
+
+  document.getElementById("font-dec-btn")?.addEventListener("click", () => {
+    currentSizeIdx = Math.max(0, currentSizeIdx - 1);
+    localStorage.setItem("adib_font_size_idx", String(currentSizeIdx));
+    applyReaderPreferences();
+  });
+
+  document.getElementById("font-inc-btn")?.addEventListener("click", () => {
+    currentSizeIdx = Math.min(sizes.length - 1, currentSizeIdx + 1);
+    localStorage.setItem("adib_font_size_idx", String(currentSizeIdx));
+    applyReaderPreferences();
+  });
+
+  const autoScrollBtn = document.getElementById("dock-autoscroll-btn");
+  const autoScrollLabel = document.getElementById("autoscroll-label");
+
+  function setAutoScroll(speed) {
+    state.autoScrollSpeed = speed;
+    if (!autoScrollBtn || !autoScrollLabel) return;
+    if (speed === 0) {
+      autoScrollBtn.classList.remove("active-mode");
+      autoScrollLabel.textContent = "▶ Gulir";
+    } else {
+      autoScrollBtn.classList.add("active-mode");
+      autoScrollLabel.textContent = `⏸ ${speed}x`;
+    }
+  }
+
+  autoScrollBtn?.addEventListener("click", () => {
+    const nextSpeed = (state.autoScrollSpeed + 1) % 3;
+    setAutoScroll(nextSpeed);
+  });
+
+  window.addEventListener(
+    "wheel",
+    () => {
+      if (state.autoScrollSpeed > 0) setAutoScroll(0);
+    },
+    { passive: true },
+  );
+
+  function tickAutoScroll() {
+    if (state.autoScrollSpeed > 0) {
+      window.scrollBy(0, state.autoScrollSpeed * 1.15);
+      const reachedBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+      if (reachedBottom) setAutoScroll(0);
+    }
+    requestAnimationFrame(tickAutoScroll);
+  }
+  requestAnimationFrame(tickAutoScroll);
+
+  /* =========================================================
+     5. PROGRES BACA & ROUGH NOTATION
+     ========================================================= */
+  const progressBar = document.getElementById("reading-progress");
+  window.addEventListener(
+    "scroll",
+    () => {
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(window.scrollY / docHeight, 1) : 0;
+      if (progressBar) progressBar.style.width = `${ratio * 100}%`;
+    },
+    { passive: true },
+  );
+
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+
+          entry.target
+            .querySelectorAll(".rn-annotate:not([data-rn-done])")
+            .forEach((el) => {
+              el.setAttribute("data-rn-done", "1");
+              if (window.RoughNotation && window.RoughNotation.annotate) {
+                const type = el.dataset.rnType || "underline";
+                const color = el.dataset.rnColor || "#f9e2af";
+                setTimeout(() => {
+                  const annotation = window.RoughNotation.annotate(el, {
+                    type,
+                    color,
+                    strokeWidth: 2,
+                    padding: 3,
+                    multiline: true,
+                    animationDuration: 1100,
+                  });
+                  annotation.show();
+                }, 300);
+              }
+            });
+        }
+      });
+    },
+    { threshold: 0.1 },
+  );
+
+  function observeReveals() {
+    document
+      .querySelectorAll(".reveal-line")
+      .forEach((el) => revealObserver.observe(el));
+  }
+
+  /* =========================================================
+     6. PENGALIH BAHASA (ID / EN / DUAL)
+     ========================================================= */
+  const langButtons = document.querySelectorAll(".lang-btn");
+  const langIndicator = document.getElementById("lang-indicator");
+
+  function moveLangIndicator(btn) {
+    if (!langIndicator || !btn) return;
+    langIndicator.style.width = `${btn.offsetWidth}px`;
+    langIndicator.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
+  }
+
+  moveLangIndicator(document.querySelector(".lang-btn.active"));
+  window.addEventListener("resize", () =>
+    moveLangIndicator(document.querySelector(".lang-btn.active")),
+  );
+
+  langButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      langButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      moveLangIndicator(btn);
+      document.body.classList.remove("mode-id", "mode-en", "mode-dual");
+      document.body.classList.add(`mode-${btn.dataset.lang}`);
+    });
+  });
+
+  /* =========================================================
+     7. RENDER BAB CERITA, ILUSTRASI & CATATAN PEMBACA
+     ========================================================= */
+  const chapterStage = document.getElementById("chapter-stage");
+  const chapterCountBadge = document.getElementById("chapter-count-badge");
+  const drawerChaptersList = document.getElementById("chapters-list-container");
+
+  function escapeHTML(str) {
+    const div = document.createElement("div");
+    div.textContent = str || "";
+    return div.innerHTML;
+  }
+
+  function applyRoughNotationMarkup(rawText, highlightPhrase, accentColor) {
+    let safe = escapeHTML(rawText);
+    safe = safe.replace(
+      /\b(Dira|Aulia|Dion|Ezzy)\b/g,
+      `<span class="rn-annotate" data-rn-type="underline" data-rn-color="${escapeHTML(accentColor)}">$1</span>`,
+    );
+
+    if (highlightPhrase) {
+      const safePhrase = escapeHTML(highlightPhrase);
+      if (safePhrase && safe.includes(safePhrase)) {
+        safe = safe.replace(
+          safePhrase,
+          `<span class="rn-annotate" data-rn-type="highlight" data-rn-color="rgba(249, 226, 175, 0.22)">${safePhrase}</span>`,
+        );
+      }
+    }
+    return safe;
+  }
+
+  function estimateReadMinutes(ch) {
+    const words = (ch.paragraphsId || [])
+      .join(" ")
+      .split(/\s+/)
+      .filter(Boolean).length;
+    return Math.max(3, Math.ceil(words / 135));
+  }
+
+  function updateDockControls() {
+    const ch = state.chapters[state.currentIndex];
+    if (!ch) return;
+
+    const prevBtn = document.getElementById("dock-prev-btn");
+    const nextBtn = document.getElementById("dock-next-btn");
+    const likeBtn = document.getElementById("dock-like-btn");
+    const likeCount = document.getElementById("dock-like-count");
+
+    if (prevBtn) prevBtn.disabled = state.currentIndex <= 0;
+    if (nextBtn)
+      nextBtn.disabled = state.currentIndex >= state.chapters.length - 1;
+    if (likeCount) likeCount.textContent = ch.likes || 0;
+    if (likeBtn) {
+      likeBtn.classList.toggle("liked", state.likedEpisodes.includes(ch.id));
+    }
+  }
+
+  document.getElementById("dock-prev-btn")?.addEventListener("click", () => {
+    if (state.currentIndex > 0) switchChapter(state.currentIndex - 1);
+  });
+
+  document.getElementById("dock-next-btn")?.addEventListener("click", () => {
+    if (state.currentIndex < state.chapters.length - 1)
+      switchChapter(state.currentIndex + 1);
+  });
+
+  document
+    .getElementById("dock-like-btn")
+    ?.addEventListener("click", async () => {
+      const ch = state.chapters[state.currentIndex];
+      if (!ch || state.likedEpisodes.includes(ch.id)) return;
+
+      state.likedEpisodes.push(ch.id);
+      localStorage.setItem(
+        "adib_liked_episodes",
+        JSON.stringify(state.likedEpisodes),
+      );
+      ch.likes = (ch.likes || 0) + 1;
+      updateDockControls();
+      renderDrawerList();
+
+      try {
+        const res = await fetch(
+          `/api/chapters/${encodeURIComponent(ch.id)}/like`,
+          { method: "POST" },
+        );
+        if (res.ok) {
+          const data = await res.json();
+          state.chapters = data.chapters;
+          updateDockControls();
+          renderDrawerList();
+        }
+      } catch {
+        // Abaikan jika offline
+      }
+    });
+
+  function renderDrawerList() {
+    if (chapterCountBadge)
+      chapterCountBadge.textContent = state.chapters.length;
+    if (!drawerChaptersList) return;
+
+    const filtered = state.chapters
+      .map((ch, idx) => ({ ch, idx }))
+      .filter(
+        ({ ch }) =>
+          state.activeCategoryFilter === "ALL" ||
+          ch.category === state.activeCategoryFilter,
+      );
+
+    drawerChaptersList.innerHTML = filtered
+      .map(({ ch, idx }) => {
+        const isRead = state.readEpisodes.includes(ch.id);
+        const displayLabel = formatChapterLabel(ch.label);
+        return `
+          <button class="drawer-chapter-item ${idx === state.currentIndex ? "active" : ""} ${isRead ? "is-read" : ""}" data-index="${idx}">
+            <div class="ep-thumb-box">${getSceneArtSVG(ch.sceneArt, ch.accent)}</div>
+            <div class="ep-info-col">
+              <div class="drawer-item-top">
+                <span>${escapeHTML(displayLabel)} &bull; ${escapeHTML(ch.category || "Cerita")}</span>
+                ${isRead ? '<span class="read-check-badge">Dibaca &#10003;</span>' : ""}
+              </div>
+              <div class="drawer-item-title">${escapeHTML(ch.titleId)}</div>
+              <div class="drawer-item-stats">
+                <span>&#9829; ${ch.likes || 0}</span>
+                <span>&#128172; ${(ch.comments || []).length}</span>
+                <span>~${estimateReadMinutes(ch)} mnt</span>
+              </div>
+            </div>
+          </button>
+        `;
+      })
+      .join("");
+
+    drawerChaptersList
+      .querySelectorAll(".drawer-chapter-item")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetIdx = Number(btn.dataset.index);
+          closeDrawer();
+          switchChapter(targetIdx);
+        });
+      });
+  }
+
+  document.querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document
+        .querySelectorAll(".filter-pill")
+        .forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      state.activeCategoryFilter = pill.dataset.cat;
+      renderDrawerList();
+    });
+  });
+
+  function switchChapter(index) {
+    if (index < 0 || index >= state.chapters.length) return;
+    setAutoScroll(0);
+    chapterStage.classList.add("switching");
+
+    setTimeout(() => {
+      state.currentIndex = index;
+      localStorage.setItem("adib_last_chapter_idx", String(index));
+      renderActiveChapter();
+      renderDrawerList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      chapterStage.classList.remove("switching");
+    }, 340);
+  }
+
+  function mountLottieAnimations() {
+    if (!window.lottie) return;
+    ["lottie-chapter-emblem", "lottie-epilogue-emblem"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        window.lottie.loadAnimation({
+          container: el,
+          renderer: "svg",
+          loop: true,
+          autoplay: true,
+          animationData: LOTTIE_CELESTIAL_ORB,
+        });
+      }
+    });
+  }
+
+  function buildEpisodeCommentsHTML(ch) {
+    const sorted = [...(ch.comments || [])].sort(
+      (a, b) => (b.likes || 0) - (a.likes || 0),
+    );
+    if (sorted.length === 0) {
+      return `<p style="color:var(--text-secondary);font-size:0.86rem;">Belum ada tanggapan di bab ini. Tuliskan kesanmu setelah membaca.</p>`;
+    }
+
+    return sorted
+      .map(
+        (cm, i) => `
+        <div class="ep-comment-item">
+          <div class="ep-comment-top">
+            <div>
+              ${i === 0 && (cm.likes || 0) >= 5 ? '<span class="top-comment-badge">PILIHAN</span>' : ""}
+              <strong style="color:var(--accent-color);">${escapeHTML(cm.name)}</strong>
+              <span style="color:var(--text-secondary);margin-left:0.4rem;">&bull; ${escapeHTML(cm.createdAt || "")}</span>
+            </div>
+            <button type="button" class="comment-like-btn" data-cid="${escapeHTML(String(cm.id))}">
+              &#9829; ${cm.likes || 0}
+            </button>
+          </div>
+          <p style="font-size:0.9rem;line-height:1.6;">${escapeHTML(cm.message)}</p>
+        </div>
+      `,
+      )
+      .join("");
+  }
+
+  function renderActiveChapter() {
+    if (state.currentIndex >= state.chapters.length) state.currentIndex = 0;
+    const ch = state.chapters[state.currentIndex];
+    if (!ch || !chapterStage) return;
+
+    const displayLabel = formatChapterLabel(ch.label);
+    markEpisodeAsRead(ch.id);
+    updateDockControls();
+
+    document.documentElement.style.setProperty(
+      "--bg-color",
+      ch.bg || "#090d1a",
+    );
+    document.documentElement.style.setProperty(
+      "--accent-color",
+      ch.accent || "#7aa2f7",
+    );
+    updateVantaAtmosphere(ch.bg, ch.accent);
+
+    const readMinutes = estimateReadMinutes(ch);
+    const maxLen = Math.max(ch.paragraphsId.length, ch.paragraphsEn.length);
+    let paragraphsHTML = "";
+
+    const scenePanelHTML = `
+      <figure class="webtoon-scene-panel reveal-line">
+        ${getSceneArtSVG(ch.sceneArt, ch.accent)}
+        ${
+          ch.sceneCaptionId
+            ? `<figcaption class="webtoon-narration-box">
+                 <span class="lang-id">${escapeHTML(ch.sceneCaptionId)}</span>
+                 <span class="lang-en">${escapeHTML(ch.sceneCaptionEn || ch.sceneCaptionId)}</span>
+               </figcaption>`
+            : ""
+        }
+      </figure>
+    `;
+
+    for (let i = 0; i < maxLen; i++) {
+      const pId = applyRoughNotationMarkup(
+        ch.paragraphsId[i] || "",
+        ch.highlightPhraseId,
+        ch.accent,
+      );
+      const pEn = applyRoughNotationMarkup(
+        ch.paragraphsEn[i] || ch.paragraphsId[i] || "",
+        ch.highlightPhraseEn,
+        ch.accent,
+      );
+      const isFirst = i === 0 ? "first-paragraph" : "";
+
+      if (i === 2) {
+        paragraphsHTML += scenePanelHTML;
+      }
+
+      paragraphsHTML += `
+        <div class="bilingual-group ${isFirst} reveal-line">
+          <p class="prose lang-id">${pId}</p>
+          <p class="prose lang-en">${pEn}</p>
+        </div>
+      `;
+    }
+
+    const quoteHTML =
+      ch.quoteId || ch.quoteEn
+        ? `
+      <blockquote class="poetic-quote reveal-line">
+        <p class="lang-id">
+          <span class="rn-annotate" data-rn-type="bracket" data-rn-color="${escapeHTML(ch.accent)}">${escapeHTML(ch.quoteId)}</span>
+        </p>
+        <p class="lang-en">${escapeHTML(ch.quoteEn || ch.quoteId)}</p>
+      </blockquote>
+    `
+        : "";
+
+    const cardsHTML =
+      Array.isArray(ch.cards) && ch.cards.length > 0
+        ? `
+      <div class="cards-grid reveal-line">
+        ${ch.cards
+          .map(
+            (c) => `
+          <div class="monologue-card" tabindex="0" role="button">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <span class="card-tag">BISIKAN KETAKUTAN &bull; FEAR</span>
+                <h3 class="lang-id">${escapeHTML(c.fearId)}</h3>
+                <h3 class="lang-en">${escapeHTML(c.fearEn)}</h3>
+                <span class="card-hint">Ketuk untuk merenung &rarr;</span>
+              </div>
+              <div class="card-face card-back">
+                <span class="card-tag">JAWABAN HATI &bull; COURAGE</span>
+                <p class="lang-id">${escapeHTML(c.courageId)}</p>
+                <p class="lang-en">${escapeHTML(c.courageEn)}</p>
+              </div>
+            </div>
+          </div>
+        `,
+          )
+          .join("")}
+      </div>
+    `
+        : "";
+
+    const hasNext = state.currentIndex < state.chapters.length - 1;
+    const nextCh = hasNext ? state.chapters[state.currentIndex + 1] : null;
+    const nextDisplayLabel = nextCh ? formatChapterLabel(nextCh.label) : "";
+
+    const endBannerHTML = `
+      <div class="chapter-end-banner reveal-line">
+        <p class="end-seal">&mdash; AKHIR ${escapeHTML(displayLabel)} &bull; BERSAMBUNG KE LEMBAR BERIKUTNYA &mdash;</p>
+        <h3 class="end-title">
+          ${
+            hasNext
+              ? `<span class="lang-id">Bab ini telah selesai dibaca. Lanjut menyusuri ${escapeHTML(nextDisplayLabel)}?</span>
+                 <span class="lang-en">This chapter has concluded. Continue to ${escapeHTML(nextDisplayLabel)}?</span>`
+              : `<span class="lang-id">Seluruh bab telah selesai dibaca. Terima kasih telah menemani perjalanan Adib.</span>
+                 <span class="lang-en">All chapters have been read. Thank you for walking alongside Adib.</span>`
+          }
+        </h3>
+        <div class="end-actions">
+          ${
+            hasNext
+              ? `<button id="next-chapter-btn" class="next-chapter-btn">
+                   Lanjut ${escapeHTML(nextDisplayLabel)}: ${escapeHTML(nextCh.titleId)} &rarr;
+                 </button>`
+              : `<button id="restart-story-btn" class="next-chapter-btn">
+                   &larr; Baca Ulang dari Bab Pertama
+                 </button>`
+          }
+          <button id="end-browse-btn" class="outline-pill-btn">Daftar Semua Bab (${state.chapters.length})</button>
+        </div>
+      </div>
+    `;
+
+    chapterStage.innerHTML = `
+      <article class="container">
+        <header class="story-hero">
+          <div class="hero-top-flex">
+            <div>
+              <div class="eyebrow-row reveal-line">
+                <p class="eyebrow">${escapeHTML(displayLabel)} &bull; SENANDIKA ADIB</p>
+                <span class="category-badge">${escapeHTML(ch.category || "Cerita")}</span>
+                <span class="read-time-pill">~${readMinutes} Menit Baca</span>
+              </div>
+              <h1 class="hero-title reveal-line">
+                <span class="lang-id">${escapeHTML(ch.titleId)}</span>
+                <span class="lang-en">${escapeHTML(ch.titleEn)}</span>
+              </h1>
+              <p class="hero-subtitle-en lang-id reveal-line">${escapeHTML(ch.titleEn)}</p>
+            </div>
+            <div id="lottie-chapter-emblem" class="lottie-hero-box" aria-hidden="true"></div>
+          </div>
+        </header>
+
+        ${paragraphsHTML}
+        ${quoteHTML}
+        ${cardsHTML}
+
+        <div class="epilogue-box reveal-line">
+          <div class="bilingual-group">
+            <p class="prose lang-id">
+              <strong>Tahan lingkaran pelita di bawah ini</strong> hingga penuh untuk membuka catatan doa &amp; akhir ${escapeHTML(displayLabel)}.
+            </p>
+            <p class="prose lang-en">
+              <strong>Press and hold the luminous ring below</strong> until full to unseal the prayer &amp; endnote of ${escapeHTML(displayLabel)}.
+            </p>
+          </div>
+
+          <div class="hold-wrapper">
+            <button id="courage-hold-btn" class="hold-btn" aria-label="Tahan untuk membuka catatan akhir">
+              <svg class="hold-svg" viewBox="0 0 140 140">
+                <circle class="ring-bg" cx="70" cy="70" r="62" />
+                <circle id="courage-ring-progress" class="ring-progress" cx="70" cy="70" r="62" />
+              </svg>
+              <div class="hold-center">
+                <span class="hold-icon">&#10022;</span>
+                <span class="hold-text lang-id">Tahan</span>
+                <span class="hold-text lang-en">Hold</span>
+              </div>
+            </button>
+            <p id="hold-status" class="hold-status">
+              <span class="lang-id">Genggam perlahan untuk membuka catatan doa...</span>
+              <span class="lang-en">Hold gently to unseal the prayer note...</span>
+            </p>
+          </div>
+
+          <div id="epilogue-letter" class="epilogue-letter" aria-hidden="true">
+            <div class="epilogue-letter-top">
+              <div id="lottie-epilogue-emblem" class="lottie-epilogue-box" aria-hidden="true"></div>
+              <div>
+                <h3 class="lang-id">${escapeHTML(ch.closingTitleId)}</h3>
+                <h3 class="lang-en">${escapeHTML(ch.closingTitleEn)}</h3>
+              </div>
+            </div>
+            <div class="bilingual-group" style="margin-bottom:0;">
+              <p class="lang-id">${escapeHTML(ch.closingBodyId)}</p>
+              <p class="lang-en">${escapeHTML(ch.closingBodyEn)}</p>
+            </div>
+          </div>
+        </div>
+
+        ${endBannerHTML}
+
+        <section class="episode-comments-box reveal-line">
+          <div class="ep-comments-header">
+            <h3>Catatan Pembaca &bull; ${escapeHTML(displayLabel)} (${(ch.comments || []).length})</h3>
+            <span style="font-size:0.75rem;color:var(--text-secondary);">Jejak kesan di halaman ini</span>
+          </div>
+          <form id="ep-comment-form" class="ep-comment-form">
+            <input type="text" id="ep-comment-name" maxlength="45" placeholder="Namamu (opsional)..." />
+            <textarea id="ep-comment-msg" rows="2" maxlength="320" required placeholder="Tinggalkan tanggapan atau doa untuk bab ini..."></textarea>
+            <div style="text-align:right;">
+              <button type="submit" class="submit-whisper-btn">Kirim Catatan</button>
+            </div>
+          </form>
+          <div id="ep-comments-list">${buildEpisodeCommentsHTML(ch)}</div>
+        </section>
+      </article>
+    `;
+
+    mountLottieAnimations();
+    bindStageInteractions();
+    observeReveals();
+  }
+
+  function bindStageInteractions() {
+    document.querySelectorAll(".monologue-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const rotateX = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
+        const rotateY = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+      card.addEventListener("click", () => card.classList.toggle("flipped"));
+    });
+
+    const holdBtn = document.getElementById("courage-hold-btn");
+    const ringProgress = document.getElementById("courage-ring-progress");
+    const epilogueLetter = document.getElementById("epilogue-letter");
+    const holdStatus = document.getElementById("hold-status");
+
+    const circumference = 2 * Math.PI * 62;
+    let holdProgress = 0;
+    let isHolding = false;
+    let isUnlocked = false;
+
+    function tickHold() {
+      if (!document.body.contains(holdBtn) || isUnlocked) return;
+      if (isHolding) {
+        holdProgress = Math.min(holdProgress + 1.6, 100);
+        bloomBoost = (holdProgress / 100) * 1.4;
+      } else {
+        holdProgress = Math.max(holdProgress - 2.4, 0);
+        bloomBoost = Math.max(bloomBoost - 0.05, 0);
+      }
+
+      if (ringProgress) {
+        ringProgress.style.strokeDashoffset =
+          circumference - (holdProgress / 100) * circumference;
+      }
+
+      if (holdProgress >= 100 && !isUnlocked) {
+        isUnlocked = true;
+        bloomBoost = 1.5;
+        notifyLanternLit();
+        if (epilogueLetter) {
+          epilogueLetter.classList.add("unlocked");
+          epilogueLetter.setAttribute("aria-hidden", "false");
+        }
+        if (holdStatus) {
+          holdStatus.innerHTML = `
+            <span class="lang-id">Pelita doa menyala &amp; catatan terbuka.</span>
+            <span class="lang-en">Prayer lantern lit &amp; note unsealed.</span>
+          `;
+        }
+        setTimeout(() => {
+          bloomBoost = 0.25;
+        }, 1500);
+      }
+      requestAnimationFrame(tickHold);
+    }
+    requestAnimationFrame(tickHold);
+
+    if (holdBtn) {
+      const start = (e) => {
+        e.preventDefault();
+        isHolding = true;
+      };
+      const end = () => {
+        isHolding = false;
+      };
+      holdBtn.addEventListener("mousedown", start);
+      holdBtn.addEventListener("touchstart", start, { passive: false });
+      window.addEventListener("mouseup", end);
+      window.addEventListener("touchend", end);
+    }
+
+    document
+      .getElementById("next-chapter-btn")
+      ?.addEventListener("click", () => switchChapter(state.currentIndex + 1));
+    document
+      .getElementById("restart-story-btn")
+      ?.addEventListener("click", () => switchChapter(0));
+    document
+      .getElementById("end-browse-btn")
+      ?.addEventListener("click", openDrawer);
+
+    const ch = state.chapters[state.currentIndex];
+    document
+      .getElementById("ep-comment-form")
+      ?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!ch) return;
+        const name = document.getElementById("ep-comment-name").value.trim();
+        const message = document.getElementById("ep-comment-msg").value.trim();
+        if (!message) return;
+
+        const res = await fetch(
+          `/api/chapters/${encodeURIComponent(ch.id)}/comments`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, message }),
+          },
+        );
+        if (res.ok) {
+          const data = await res.json();
+          state.chapters = data.chapters;
+          document.getElementById("ep-comment-msg").value = "";
+          const listEl = document.getElementById("ep-comments-list");
+          if (listEl)
+            listEl.innerHTML = buildEpisodeCommentsHTML(
+              state.chapters[state.currentIndex],
+            );
+          bindCommentLikeButtons();
+          renderDrawerList();
+        }
+      });
+
+    bindCommentLikeButtons();
+  }
+
+  function bindCommentLikeButtons() {
+    const ch = state.chapters[state.currentIndex];
+    if (!ch) return;
+    document.querySelectorAll(".comment-like-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const cid = btn.dataset.cid;
+        const res = await fetch(
+          `/api/chapters/${encodeURIComponent(ch.id)}/comments/${encodeURIComponent(cid)}/like`,
+          {
+            method: "POST",
+          },
+        );
+        if (res.ok) {
+          const data = await res.json();
+          state.chapters = data.chapters;
+          const listEl = document.getElementById("ep-comments-list");
+          if (listEl)
+            listEl.innerHTML = buildEpisodeCommentsHTML(
+              state.chapters[state.currentIndex],
+            );
+          bindCommentLikeButtons();
+        }
+      });
+    });
+  }
+
+  /* =========================================================
+     8. DRAWER BAB/SAHABAT & MEJA TULIS ADMIN
+     ========================================================= */
+  const drawer = document.getElementById("chapter-drawer");
+  const drawerBackdrop = document.getElementById("drawer-backdrop");
+  const writerModal = document.getElementById("writer-modal");
+  const writerBackdrop = document.getElementById("writer-backdrop");
+
+  function openDrawer() {
+    drawer.classList.add("open");
+    drawerBackdrop.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawer.classList.remove("open");
+    drawerBackdrop.classList.remove("open");
+  }
+
+  document.querySelectorAll(".drawer-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document
+        .querySelectorAll(".drawer-tab-btn")
+        .forEach((b) => b.classList.remove("active"));
+      document
+        .querySelectorAll(".drawer-pane")
+        .forEach((p) => p.classList.add("hidden"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.dtab)?.classList.remove("hidden");
+    });
+  });
+
+  function openSecretAdmin() {
+    closeDrawer();
+    renderAdminManageList();
+    renderAdminWhispersList();
+    writerModal.classList.add("open");
+    writerBackdrop.classList.add("open");
+  }
+
+  function closeWriterModal() {
+    writerModal.classList.remove("open");
+    writerBackdrop.classList.remove("open");
+  }
+
+  document
+    .getElementById("open-chapters-btn")
+    ?.addEventListener("click", openDrawer);
+  document
+    .getElementById("close-drawer-btn")
+    ?.addEventListener("click", closeDrawer);
+  drawerBackdrop?.addEventListener("click", closeDrawer);
+
+  document
+    .getElementById("close-writer-btn")
+    ?.addEventListener("click", closeWriterModal);
+  writerBackdrop?.addEventListener("click", closeWriterModal);
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      openSecretAdmin();
+    }
+  });
+
+  let secretTapCount = 0;
+  let secretTapTimer = null;
+  document
+    .getElementById("secret-admin-trigger")
+    ?.addEventListener("click", () => {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        openSecretAdmin();
+      } else {
+        secretTapTimer = setTimeout(() => {
+          secretTapCount = 0;
+        }, 1600);
+      }
+    });
+
+  if (new URLSearchParams(window.location.search).get("admin") === "1") {
+    setTimeout(openSecretAdmin, 400);
+  }
+
+  document.querySelectorAll(".admin-tab-btn").forEach((tabBtn) => {
+    tabBtn.addEventListener("click", () => {
+      document
+        .querySelectorAll(".admin-tab-btn")
+        .forEach((b) => b.classList.remove("active"));
+      document
+        .querySelectorAll(".admin-tab-panel")
+        .forEach((p) => p.classList.add("hidden"));
+      tabBtn.classList.add("active");
+      document.getElementById(tabBtn.dataset.tab)?.classList.remove("hidden");
+    });
+  });
+
+  const verifyPinBtn = document.getElementById("verify-pin-btn");
+  const pinInput = document.getElementById("author-pin-input");
+  const pinError = document.getElementById("pin-error");
+  const pinGate = document.getElementById("pin-gate");
+  const adminWorkspace = document.getElementById("admin-workspace");
+
+  verifyPinBtn?.addEventListener("click", async () => {
+    const entered = pinInput.value.trim();
+    if (!entered) {
+      pinError.textContent = "Masukkan PIN terlebih dahulu.";
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/admin/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: entered }),
+      });
+      if (!res.ok) {
+        pinError.textContent = "PIN Admin salah.";
+        return;
+      }
+      state.verifiedPin = entered;
+      pinError.textContent = "";
+      pinGate.classList.add("hidden");
+      adminWorkspace.classList.remove("hidden");
+      resetComposerForm();
+      renderAdminManageList();
+      renderAdminWhispersList();
+    } catch {
+      pinError.textContent =
+        "Server belum aktif. Jalankan node server.js terlebih dahulu.";
+    }
+  });
+
+  function resetComposerForm() {
+    document.getElementById("chapter-composer-form")?.reset();
+    document.getElementById("editing-chapter-id").value = "";
+    const nextNum = state.chapters.length + 1;
+    document.getElementById("comp-label").value = `BAB ${nextNum}`;
+    document.getElementById("edit-mode-banner")?.classList.add("hidden");
+    document.getElementById("submit-chapter-btn").textContent =
+      "Terbitkan Bab Baru";
+  }
+
+  document
+    .getElementById("cancel-edit-btn")
+    ?.addEventListener("click", resetComposerForm);
+
+  function loadChapterIntoEditor(ch) {
+    document.getElementById("editing-chapter-id").value = ch.id;
+    document.getElementById("comp-label").value = formatChapterLabel(ch.label);
+    document.getElementById("comp-category").value =
+      ch.category || "Percintaan";
+    document.getElementById("comp-scene-art").value =
+      ch.sceneArt || "city-night";
+    document.getElementById("comp-scene-caption-id").value =
+      ch.sceneCaptionId || "";
+    document.getElementById("comp-title-id").value = ch.titleId;
+    document.getElementById("comp-title-en").value = ch.titleEn;
+    document.getElementById("comp-hl-id").value = ch.highlightPhraseId || "";
+    document.getElementById("comp-hl-en").value = ch.highlightPhraseEn || "";
+    document.getElementById("comp-body-id").value = (
+      ch.paragraphsId || []
+    ).join("\n\n");
+    document.getElementById("comp-body-en").value = (
+      ch.paragraphsEn || []
+    ).join("\n\n");
+    document.getElementById("comp-quote-id").value = ch.quoteId || "";
+    document.getElementById("comp-quote-en").value = ch.quoteEn || "";
+    document.getElementById("comp-closing-id").value = ch.closingBodyId || "";
+    document.getElementById("comp-closing-en").value = ch.closingBodyEn || "";
+
+    document.getElementById("edit-mode-banner")?.classList.remove("hidden");
+    document.getElementById("submit-chapter-btn").textContent =
+      "Simpan Perubahan Bab";
+    document.querySelector('.admin-tab-btn[data-tab="tab-editor"]')?.click();
+  }
+
+  function renderAdminManageList() {
+    const countSpan = document.getElementById("admin-ch-count");
+    if (countSpan) countSpan.textContent = state.chapters.length;
+
+    const listEl = document.getElementById("admin-chapters-manage");
+    if (!listEl) return;
+
+    listEl.innerHTML = state.chapters
+      .map(
+        (ch, idx) => `
+        <div class="admin-manage-row">
+          <div>
+            <strong>${escapeHTML(formatChapterLabel(ch.label))}</strong> (${escapeHTML(ch.category || "Cerita")}) &mdash; ${escapeHTML(ch.titleId)}
+          </div>
+          <div class="admin-row-actions">
+            ${idx > 0 ? `<button type="button" class="mini-outline-btn move-ch-btn" data-id="${escapeHTML(ch.id)}" data-dir="up" title="Geser Naik">&uarr;</button>` : ""}
+            ${idx < state.chapters.length - 1 ? `<button type="button" class="mini-outline-btn move-ch-btn" data-id="${escapeHTML(ch.id)}" data-dir="down" title="Geser Turun">&darr;</button>` : ""}
+            <button type="button" class="mini-outline-btn edit-ch-btn" data-id="${escapeHTML(ch.id)}">Edit</button>
+            <button type="button" class="delete-ch-btn" data-id="${escapeHTML(ch.id)}">Hapus</button>
+          </div>
+        </div>
+      `,
+      )
+      .join("");
+
+    listEl.querySelectorAll(".edit-ch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ch = state.chapters.find((c) => c.id === btn.dataset.id);
+        if (ch) loadChapterIntoEditor(ch);
+      });
+    });
+
+    listEl.querySelectorAll(".move-ch-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const res = await fetch("/api/chapters/reorder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pin: state.verifiedPin,
+            id: btn.dataset.id,
+            direction: btn.dataset.dir,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          state.chapters = data.chapters;
+          renderAdminManageList();
+          renderDrawerList();
+          renderActiveChapter();
+        }
+      });
+    });
+
+    listEl.querySelectorAll(".delete-ch-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (state.chapters.length <= 1) return;
+        const res = await fetch(
+          `/api/chapters/${encodeURIComponent(btn.dataset.id)}`,
+          {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: state.verifiedPin }),
+          },
+        );
+        if (res.ok) {
+          const data = await res.json();
+          state.chapters = data.chapters;
+          renderAdminManageList();
+          renderDrawerList();
+          renderActiveChapter();
+        }
+      });
+    });
+  }
+
+  function renderAdminWhispersList() {
+    const listEl = document.getElementById("admin-whispers-manage");
+    if (!listEl) return;
+    if (state.whispers.length === 0) {
+      listEl.innerHTML =
+        '<p style="color:var(--text-secondary);font-size:0.85rem;">Belum ada doa di dinding.</p>';
+      return;
+    }
+
+    listEl.innerHTML = state.whispers
+      .map(
+        (w) => `
+        <div class="admin-manage-row">
+          <div>
+            <strong>${escapeHTML(w.name)}</strong>: “${escapeHTML(w.message)}”
+          </div>
+          <button type="button" class="delete-ch-btn del-whisper-btn" data-id="${escapeHTML(String(w.id))}">Hapus</button>
+        </div>
+      `,
+      )
+      .join("");
+
+    listEl.querySelectorAll(".del-whisper-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const res = await fetch(
+          `/api/whispers/${encodeURIComponent(btn.dataset.id)}`,
+          {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: state.verifiedPin }),
+          },
+        );
+        if (res.ok) {
+          const data = await res.json();
+          state.whispers = data.whispers;
+          renderWhispers(state.whispers);
+          renderAdminWhispersList();
+        }
+      });
+    });
+  }
+
+  document
+    .getElementById("save-new-pin-btn")
+    ?.addEventListener("click", async () => {
+      const newPin = document.getElementById("new-pin-input").value.trim();
+      const statusEl = document.getElementById("pin-change-status");
+      const res = await fetch("/api/admin/pin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: state.verifiedPin, newPin }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        state.verifiedPin = newPin;
+        document.getElementById("new-pin-input").value = "";
+        statusEl.textContent = "PIN Admin berhasil diperbarui!";
+      } else {
+        statusEl.textContent = data.error || "Gagal mengganti PIN.";
+      }
+    });
+
+  const composerForm = document.getElementById("chapter-composer-form");
+  composerForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const editingId = document
+      .getElementById("editing-chapter-id")
+      .value.trim();
+    const [bg, accent] = document.getElementById("comp-mood").value.split("|");
+
+    const payload = {
+      pin: state.verifiedPin,
+      label: document.getElementById("comp-label").value.trim(),
+      category: document.getElementById("comp-category").value,
+      sceneArt: document.getElementById("comp-scene-art").value,
+      sceneCaptionId: document
+        .getElementById("comp-scene-caption-id")
+        .value.trim(),
+      sceneCaptionEn: document
+        .getElementById("comp-scene-caption-id")
+        .value.trim(),
+      titleId: document.getElementById("comp-title-id").value.trim(),
+      titleEn: document.getElementById("comp-title-en").value.trim(),
+      bg,
+      accent,
+      highlightPhraseId: document.getElementById("comp-hl-id").value.trim(),
+      highlightPhraseEn: document.getElementById("comp-hl-en").value.trim(),
+      paragraphsId: document
+        .getElementById("comp-body-id")
+        .value.split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      paragraphsEn: document
+        .getElementById("comp-body-en")
+        .value.split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      quoteId: document.getElementById("comp-quote-id").value.trim(),
+      quoteEn: document.getElementById("comp-quote-en").value.trim(),
+      closingTitleId: `Catatan Akhir ${document.getElementById("comp-label").value.trim()}`,
+      closingTitleEn: `Endnote of ${document.getElementById("comp-label").value.trim()}`,
+      closingBodyId: document.getElementById("comp-closing-id").value.trim(),
+      closingBodyEn: document.getElementById("comp-closing-en").value.trim(),
+    };
+
+    const url = editingId
+      ? `/api/chapters/${encodeURIComponent(editingId)}`
+      : "/api/chapters";
+    const method = editingId ? "PUT" : "POST";
+
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      state.chapters = data.chapters;
+      const targetIndex = editingId
+        ? state.chapters.findIndex((c) => c.id === editingId)
+        : state.chapters.length - 1;
+      resetComposerForm();
+      closeWriterModal();
+      switchChapter(Math.max(0, targetIndex));
+    }
+  });
+
+  /* =========================================================
+     9. INISIALISASI ANTOLOGI, PELITA & DINDING DOA
+     ========================================================= */
+  const lanternCountId = document.getElementById("lantern-count-id");
+  const lanternCountEn = document.getElementById("lantern-count-en");
+  const whispersList = document.getElementById("whispers-list");
+
+  function updateLanternUI(count) {
+    state.lanternCount = count;
+    if (lanternCountId) lanternCountId.textContent = count;
+    if (lanternCountEn) lanternCountEn.textContent = count;
+  }
+
+  function renderWhispers(list) {
+    state.whispers = list;
+    if (!whispersList) return;
+    whispersList.innerHTML = "";
+    list.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "whisper-card";
+      card.innerHTML = `
+        <div class="whisper-header">
+          <span class="whisper-author">${escapeHTML(item.name)}</span>
+          <span class="whisper-date">${escapeHTML(item.createdAt)}</span>
+        </div>
+        <p class="whisper-body">“${escapeHTML(item.message)}”</p>
+      `;
+      whispersList.appendChild(card);
+    });
+  }
+
+  async function initAnthology() {
+    try {
+      const res = await fetch("/api/anthology");
+      if (!res.ok) throw new Error("Server error");
+      const data = await res.json();
+      state.chapters = data.chapters || [];
+      updateLanternUI(data.lanternCount || 64);
+      renderWhispers(data.whispers || []);
+      renderDrawerList();
+      renderActiveChapter();
+    } catch {
+      chapterStage.innerHTML = `
+        <div class="container" style="padding-top:10rem;text-align:center;">
+          <h2>Menghubungkan ke server Senandika Adib...</h2>
+          <p style="color:var(--text-secondary);margin-top:0.8rem;">Pastikan terminal menjalankan <code>node server.js</code> lalu muat ulang halaman.</p>
+        </div>
+      `;
+    }
+  }
+
+  async function notifyLanternLit() {
+    try {
+      const res = await fetch("/api/lantern", { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        updateLanternUI(data.lanternCount);
+      }
+    } catch {
+      // Abaikan jika offline
+    }
+  }
+
+  document
+    .getElementById("whisper-form")
+    ?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("whisper-name").value.trim();
+      const message = document.getElementById("whisper-message").value.trim();
+      const feedback = document.getElementById("form-feedback");
+      if (!message) return;
+
+      const res = await fetch("/api/whispers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, message }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        renderWhispers(data.whispers);
+        document.getElementById("whisper-name").value = "";
+        document.getElementById("whisper-message").value = "";
+        if (feedback) {
+          feedback.textContent = "Doa & jejakmu tersimpan abadi di dinding.";
+          setTimeout(() => (feedback.textContent = ""), 4000);
+        }
+      }
+    });
+
+  /* =========================================================
+     10. PEMUTAR BGM: LANA DEL REY & ABOUT YOU - THE 1975
+     ========================================================= */
+  const BGM_TRACKS = [
+    {
+      label: "Lana Del Rey",
+      src: "/audio/lana-del-rey.mp3",
+      // Nuansa akor dream-pop melankolis (Fmaj7 - Am - Dm - Bbmaj7) jika MP3 belum tersedia
+      chords: [
+        [174.61, 220.0, 261.63, 329.63],
+        [110.0, 220.0, 261.63, 329.63],
+        [146.83, 220.0, 293.66, 349.23],
+        [116.54, 220.0, 293.66, 349.23],
+      ],
+      tempoMs: 3600,
+    },
+    {
+      label: "you! - LANY",
+      src: "/audio/you-lany.mp3",
+      // Nuansa synth-pop hangat khas LANY (G - D - Em - C) jika MP3 belum tersedia
+      chords: [
+        [196.0, 246.94, 293.66, 392.0],
+        [146.83, 220.0, 293.66, 369.99],
+        [164.81, 246.94, 329.63, 392.0],
+        [130.81, 261.63, 329.63, 392.0],
+      ],
+      tempoMs: 2800,
+    },
+  ];
+  const soundToggle = document.getElementById("sound-toggle");
+  const bgmSwitchBtn = document.getElementById("bgm-switch-btn");
+  const soundLabel = document.getElementById("sound-label");
+  const htmlAudio = document.getElementById("bgm-audio-player");
+
+  let currentTrackIdx = Number(localStorage.getItem("adib_bgm_track_idx")) || 0;
+  let isPlaying = false;
+  let useSynthFallback = false;
+  let audioCtx = null;
+  let synthGain = null;
+  let synthOscs = [];
+  let chordInterval = null;
+
+  if (htmlAudio) htmlAudio.loop = true;
+
+  function updateTrackLabelUI() {
+    const track = BGM_TRACKS[currentTrackIdx];
+    if (soundLabel && track) {
+      soundLabel.textContent = isPlaying ? `♪ ${track.label}` : track.label;
+    }
+  }
+  updateTrackLabelUI();
+
+  function stopSynthFallback() {
+    if (chordInterval) {
+      clearInterval(chordInterval);
+      chordInterval = null;
+    }
+    if (synthGain && audioCtx) {
+      synthGain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        audioCtx.currentTime + 0.5,
+      );
+    }
+    setTimeout(() => {
+      synthOscs.forEach((o) => {
+        try {
+          o.stop();
+        } catch {}
+      });
+      synthOscs = [];
+    }, 550);
+  }
+
+  function startSynthFallback(track) {
+    stopSynthFallback();
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    synthGain = audioCtx.createGain();
+    synthGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    synthGain.connect(audioCtx.destination);
+
+    let step = 0;
+    synthOscs = track.chords[0].map((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = idx % 2 === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.028 / (idx + 1), audioCtx.currentTime);
+      osc.connect(g);
+      g.connect(synthGain);
+      osc.start();
+      return osc;
+    });
+
+    synthGain.gain.exponentialRampToValueAtTime(
+      0.28,
+      audioCtx.currentTime + 1.2,
+    );
+
+    chordInterval = setInterval(() => {
+      if (!isPlaying || !audioCtx) return;
+      step = (step + 1) % track.chords.length;
+      const chord = track.chords[step];
+      synthOscs.forEach((osc, idx) => {
+        if (chord[idx]) {
+          osc.frequency.exponentialRampToValueAtTime(
+            chord[idx],
+            audioCtx.currentTime + 0.8,
+          );
+        }
+      });
+    }, track.tempoMs);
+  }
+
+  async function playCurrentBgm() {
+    const track = BGM_TRACKS[currentTrackIdx];
+    isPlaying = true;
+    soundToggle?.classList.add("playing");
+    updateTrackLabelUI();
+
+    if (htmlAudio) {
+      htmlAudio.src = track.src;
+      try {
+        await htmlAudio.play();
+        useSynthFallback = false;
+        stopSynthFallback();
+        return;
+      } catch {
+        // Jika file MP3 belum diletakkan di public/audio/, otomatis pakai aransemen synth
+        useSynthFallback = true;
+      }
+    }
+    startSynthFallback(track);
+  }
+
+  function pauseCurrentBgm() {
+    isPlaying = false;
+    soundToggle?.classList.remove("playing");
+    updateTrackLabelUI();
+    if (htmlAudio && !htmlAudio.paused) {
+      htmlAudio.pause();
+    }
+    stopSynthFallback();
+  }
+
+  soundToggle?.addEventListener("click", () => {
+    if (!isPlaying) {
+      playCurrentBgm();
+    } else {
+      pauseCurrentBgm();
+    }
+  });
+
+  bgmSwitchBtn?.addEventListener("click", () => {
+    currentTrackIdx = (currentTrackIdx + 1) % BGM_TRACKS.length;
+    localStorage.setItem("adib_bgm_track_idx", String(currentTrackIdx));
+    updateTrackLabelUI();
+    if (isPlaying) {
+      playCurrentBgm();
+    }
+  });
+
+  initAnthology();
+});
