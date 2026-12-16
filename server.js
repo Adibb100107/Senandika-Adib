@@ -1,734 +1,678 @@
 const express = require("express");
 const fs = require("fs");
+const fsp = fs.promises;
 const path = require("path");
-const { Redis } = require("@upstash/redis");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const DEFAULT_PIN = process.env.AUTHOR_PIN || "adib2026";
-
-const DATA_DIR = path.join(__dirname, "data");
+const BUNDLED_FILE = path.join(__dirname, "data", "anthology.json");
+const DATA_DIR = process.env.VERCEL ? "/tmp" : path.join(__dirname, "data");
 const DATA_FILE = path.join(DATA_DIR, "anthology.json");
-const REDIS_KEY = "senandika_adib_anthology_v2";
 
-// Otomatis aktif jika Environment Variables Upstash Redis diisi di Vercel
-const redisUrl =
-  process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const redisToken =
-  process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const redis =
-  redisUrl && redisToken
-    ? new Redis({ url: redisUrl, token: redisToken })
-    : null;
-
-app.use(express.json({ limit: "4mb" }));
+app.use(express.json({ limit: "3mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-const DEFAULT_ANTHOLOGY = {
-  schemaVersion: 2,
-  authorPin: DEFAULT_PIN,
+/* =========================================================
+   DATA BAWAAN: JUDUL CERITA 1 ("SENANDIKA ADIB" - 10 BAB)
+   ========================================================= */
+const DEFAULT_CHAPTERS = [
+  {
+    id: "bab-1",
+    category: "Percintaan",
+    label: "BAB I",
+    titleId: "Logika yang Runtuh oleh Satu Senyuman",
+    titleEn: "Logic Undone by a Single Smile",
+    bg: "#090d1a",
+    accent: "#7aa2f7",
+    sceneArt: "city-night",
+    sceneCaptionId:
+      "Malam di jendela kamar Adib, tempat ia mulai menyadari benteng yang dibangunnya bertahun-tahun mulai goyah.",
+    sceneCaptionEn:
+      "Night by Adib's window, where he realizes the fortress he built for years is beginning to sway.",
+    highlightPhraseId: "tembok paling kokoh pun ternyata bisa luluh",
+    highlightPhraseEn: "even the sturdiest wall can soften",
+    likes: 128,
+    comments: [
+      {
+        id: 101,
+        name: "Raka",
+        message: "Bab pertama ini rasanya dekat sekali dengan isi kepalaku.",
+        likes: 19,
+        createdAt: "10 Mei 2026",
+      },
+      {
+        id: 102,
+        name: "Nadia",
+        message:
+          "Kalimat tentang logika yang kalah oleh ketulusan itu dalam sekali.",
+        likes: 24,
+        createdAt: "11 Mei 2026",
+      },
+    ],
+    paragraphsId: [
+      "Lama sekali aku percaya bahwa hati adalah ruang yang seharusnya selalu tunduk pada logika. Aku menyusun tembok dari kewaspadaan, menumpuk batu dari pelajaran masa lalu, dan meyakinkan diri sendiri bahwa berdiri sendirian jauh lebih aman daripada harus kembali menata ulang kepingan yang jatuh.",
+      "Namun hidup selalu punya cara paling halus untuk mematahkan kesombongan rencana manusia. Ia hadir tanpa aba-aba, tidak membawa janji-janji yang terdengar terlalu megah, melainkan ketenangan sederhana yang perlahan membuat seluruh pertahananku terasa berlebihan.",
+      "Di titik itu aku sadar: tembok paling kokoh pun ternyata bisa luluh hanya oleh satu kehadiran yang tidak pernah memaksa untuk masuk. Ada getar yang tidak bisa dijelaskan oleh rumus mana pun, dan untuk pertama kalinya setelah sekian lama, aku berhenti menyangkal bahwa aku sedang jatuh hati.",
+    ],
+    paragraphsEn: [
+      "For a long time, I believed the heart was a room that should always bow to logic. I built walls out of caution, stacked stones from past lessons, and convinced myself that standing alone was far safer than picking up fallen pieces all over again.",
+      "Yet life always has the gentlest way of breaking human certainty. She arrived without warning, carrying no grandiose promises, only a quiet calm that slowly made all my defenses feel unnecessary.",
+      "At that point I realized: even the sturdiest wall can soften before a presence that never forces its way in. There was a tremor no formula could explain, and for the first time in so long, I stopped denying that I was falling in love.",
+    ],
+    quoteId:
+      "“Aku menghabiskan bertahun-tahun membangun benteng agar tidak terluka, lalu seseorang datang dan membuatku ingin membuka gerbangnya sendiri.”",
+    quoteEn:
+      "“I spent years building a fortress so I would never be hurt, only for someone to arrive and make me want to open the gates myself.”",
+    cards: [
+      {
+        fearId: "Bagaimana jika perasaan ini hanya singgah sebentar?",
+        fearEn: "What if this feeling is only passing through?",
+        courageId:
+          "Ketulusan tidak pernah diukur dari seberapa lama ia bertahan, melainkan seberapa jujur ia mengubahmu menjadi lebih hidup.",
+        courageEn:
+          "Sincerity is never measured by how long it lasts, but by how honestly it makes you feel alive.",
+      },
+      {
+        fearId: "Aku takut kehilangan kendali atas diriku sendiri.",
+        fearEn: "I am afraid of losing control over myself.",
+        courageId:
+          "Mencintai bukan berarti kehilangan kendali, melainkan berani memercayakan sebagian sunyimu kepada seseorang.",
+        courageEn:
+          "Loving does not mean losing control; it means daring to entrust part of your quietness to someone else.",
+      },
+      {
+        fearId: "Apakah aku cukup pantas untuk diperjuangkan?",
+        fearEn: "Am I worthy enough to be fought for?",
+        courageId:
+          "Kau tidak harus sempurna terlebih dahulu untuk layak dicintai dengan utuh dan sabar.",
+        courageEn:
+          "You do not need to be flawless first to deserve being loved wholly and patiently.",
+      },
+    ],
+    closingTitleId: "Catatan Akhir Bab I",
+    closingTitleEn: "Endnote of Chapter I",
+    closingBodyId:
+      "Semoga setiap getar yang singgah di hati ini selalu dijaga kesuciannya, dan jika memang baik, didekatkan dengan cara yang paling indah.",
+    closingBodyEn:
+      "May every tremor visiting this heart stay pure, and if it is truly good, be brought closer in the most graceful way.",
+  },
+  {
+    id: "bab-2",
+    category: "Percintaan",
+    label: "BAB II",
+    titleId: "Rindu yang Tidak Pernah Meminta Balas",
+    titleEn: "Longing That Never Asks for Return",
+    bg: "#161124",
+    accent: "#f38ba8",
+    sceneArt: "rain-cafe",
+    sceneCaptionId:
+      "Gerimis di balik kaca sore hari, saat secangkir kopi hangat menjadi saksi percakapan yang tak pernah benar-benar usai.",
+    sceneCaptionEn:
+      "Afternoon drizzle behind the windowpane, where a warm cup of coffee witnesses conversations that never truly end.",
+    highlightPhraseId:
+      "mencintai dalam diam adalah bentuk doa yang paling sopan",
+    highlightPhraseEn: "loving quietly is the politest form of prayer",
+    likes: 114,
+    comments: [],
+    paragraphsId: [
+      "Ada fase dalam mencintai seseorang ketika kita tidak lagi sibuk menuntut untuk segera dimiliki. Kita justru belajar menikmati setiap potongan kecil waktu: pesan singkat di sela kesibukan, cerita receh tentang hari yang melelahkan, hingga jeda hening yang entah mengapa tetap terasa hangat.",
+      "Aku belajar bahwa mencintai dalam diam adalah bentuk doa yang paling sopan. Aku menyebut namanya di sepertiga malam tanpa perlu membebaninya dengan ekspektasi yang terburu-buru.",
+      "Jika kelak semesta mengizinkan langkah kami sejajar, aku ingin datang bukan sebagai lelaki yang menuntut dimengerti, melainkan sebagai rumah yang siap meneduhkan.",
+    ],
+    paragraphsEn: [
+      "There comes a stage in loving someone when we are no longer busy demanding to possess them immediately. Instead, we learn to cherish every small fragment of time: brief messages between busy hours, simple stories about an exhausting day, and quiet pauses that somehow still feel warm.",
+      "I learned that loving quietly is the politest form of prayer. I mention her name in the stillness of the night without burdening her with rushed expectations.",
+      "If one day the universe allows our steps to align, I wish to arrive not as a man demanding to be understood, but as a home ready to shelter.",
+    ],
+    quoteId:
+      "“Tidak semua rindu harus berisik; sebagian cukup dititipkan kepada langit agar sampai dengan selamat.”",
+    quoteEn:
+      "“Not every longing needs to be loud; some are simply entrusted to the sky so they arrive safely.”",
+    cards: [],
+    closingTitleId: "Catatan Akhir Bab II",
+    closingTitleEn: "Endnote of Chapter II",
+    closingBodyId:
+      "Untukmu yang namanya sering singgah dalam diam, semoga hari-harimu selalu dipeluk ketenangan.",
+    closingBodyEn:
+      "To you whose name often visits in silence, may your days always be embraced by peace.",
+  },
+  {
+    id: "bab-3",
+    category: "Motivasi",
+    label: "BAB III",
+    titleId: "Berjalan Pelan Bukan Berarti Kalah",
+    titleEn: "Walking Slowly Does Not Mean Losing",
+    bg: "#0e171c",
+    accent: "#a6e3a1",
+    sceneArt: "sunrise-peak",
+    sceneCaptionId:
+      "Kabut pagi yang perlahan tersingkap di ufuk timur—pengingat bahwa setiap langkah kecil tetap membawa kita maju.",
+    sceneCaptionEn:
+      "Morning mist slowly lifting on the eastern horizon—a reminder that every small step still moves us forward.",
+    highlightPhraseId: "setiap manusia punya garis waktunya masing-masing",
+    highlightPhraseEn: "every human being has their own timeline",
+    likes: 142,
+    comments: [],
+    paragraphsId: [
+      "Ada malam-malam ketika layar ponsel terasa begitu bising oleh pencapaian orang lain, sementara langkah kita sendiri terasa berjalan di tempat. Di saat seperti itu, pikiran paling mudah menjebak kita untuk merasa tertinggal.",
+      "Namun aku mulai berdamai dengan kenyataan bahwa setiap manusia punya garis waktunya masing-masing. Bunga tidak pernah iri pada bunga di sebelahnya yang mekar lebih dulu; ia hanya fokus menyerap cahaya dan hujan pada porsinya.",
+      "Selama kita tidak berhenti melangkah, pelan sekalipun tetaplah sebuah kemajuan. Hari ini cukup selesaikan apa yang ada di depan mata dengan sungguh-sungguh.",
+    ],
+    paragraphsEn: [
+      "There are nights when phone screens feel overwhelmingly loud with other people's milestones, while our own steps seem stuck in place. In moments like those, the mind easily traps us into feeling left behind.",
+      "Yet I have begun making peace with the truth that every human being has their own timeline. A flower never envies the bloom beside it that opens earlier; it simply focuses on absorbing sunlight and rain in its own measure.",
+      "As long as we do not stop walking, even slow movement is still progress. Today, simply finish what stands before you wholeheartedly.",
+    ],
+    quoteId:
+      "“Jangan membenci prosesmu yang lambat; akar yang paling dalam selalu tumbuh di tempat yang sunyi.”",
+    quoteEn:
+      "“Do not resent your slow progress; the deepest roots always grow in quiet places.”",
+    cards: [],
+    closingTitleId: "Catatan Akhir Bab III",
+    closingTitleEn: "Endnote of Chapter III",
+    closingBodyId:
+      "Tarik napas panjang, tepuk pundakmu sendiri. Kau sudah bertahan sejauh ini, dan itu luar biasa.",
+    closingBodyEn:
+      "Take a deep breath, pat your own shoulder. You have made it this far, and that is remarkable.",
+  },
+  {
+    id: "bab-4",
+    category: "Sahabat & Keluarga",
+    label: "BAB IV",
+    titleId: "Empat Cahaya yang Menjaga Langkah: Dira, Aulia, Dion, dan Ezzy",
+    titleEn: "Four Lights Guarding the Path: Dira, Aulia, Dion, and Ezzy",
+    bg: "#17140d",
+    accent: "#f9e2af",
+    sceneArt: "four-stars",
+    sceneCaptionId:
+      "Empat titik cahaya yang selalu membentuk rasi penunjuk arah setiap kali malam terasa terlalu gelap.",
+    sceneCaptionEn:
+      "Four points of light forming a guiding constellation whenever the night feels too dark.",
+    highlightPhraseId:
+      "keluarga bukan hanya soal darah, melainkan siapa yang tetap tinggal",
+    highlightPhraseEn:
+      "family is not merely about blood, but who chooses to stay",
+    likes: 176,
+    comments: [
+      {
+        id: 401,
+        name: "Sahabat Malam",
+        message: "Beruntung sekali Adib punya Dira, Aulia, Dion, dan Ezzy!",
+        likes: 31,
+        createdAt: "15 Mei 2026",
+      },
+    ],
+    paragraphsId: [
+      "Tidak ada perjalanan panjang yang benar-benar sanggup ditempuh sendirian. Di balik setiap tawa yang berhasil kupulihkan setelah hari-hari berat, selalu ada nama-nama yang menjadi jangkar agar aku tidak hanyut.",
+      "Ada Dira dengan keteduhan sikapnya yang selalu tahu kapan harus menenangkan pikiran yang kalut. Ada Aulia dengan kehangatan perhatiannya yang membuat setiap obrolan terasa ringan seperti pulang ke rumah. Ada Dion yang selalu hadir membawa semangat saudara seperjuangan dan mencairkan suasana serumit apa pun, serta Ezzy yang menjadi teman bertukar pikiran paling jujur tanpa perlu memakai topeng.",
+      "Bersama mereka aku mengerti bahwa keluarga bukan hanya soal darah, melainkan siapa yang tetap tinggal, mendoakan, dan menggenggam tanganmu saat dunia terasa sedang tidak berpihak.",
+    ],
+    paragraphsEn: [
+      "No long journey can truly be walked entirely alone. Behind every laugh I managed to reclaim after heavy days, there have always been names serving as anchors so I would not drift away.",
+      "There is Dira with her calm presence, always knowing how to soothe a tangled mind. There is Aulia with her warm care that makes every conversation feel as light as coming home. There is Dion, always bringing the spirit of a loyal brother who lightens even the heaviest mood, and Ezzy, the most honest companion for deep conversations without ever wearing a mask.",
+      "With them I understood that family is not merely about blood, but who chooses to stay, pray for you, and hold your hand when the world feels unkind.",
+    ],
+    quoteId:
+      "“Terima kasih Dira, Aulia, Dion, dan Ezzy—kalian adalah bukti bahwa Tuhan selalu menitipkan malaikat dalam wujud sahabat dan keluarga.”",
+    quoteEn:
+      "“Thank you Dira, Aulia, Dion, and Ezzy—you are proof that God always sends angels in the form of friends and family.”",
+    cards: [],
+    closingTitleId: "Doa Khusus untuk Empat Saudara",
+    closingTitleEn: "A Special Prayer for Four Siblings",
+    closingBodyId:
+      "Semoga Dira, Aulia, Dion, dan Ezzy selalu dilimpahi kesehatan, kelapangan rezeki, dan kebahagiaan yang tidak pernah putus.",
+    closingBodyEn:
+      "May Dira, Aulia, Dion, and Ezzy always be blessed with health, abundant grace, and endless happiness.",
+  },
+  {
+    id: "bab-5",
+    category: "Doa & Kenangan",
+    label: "BAB V",
+    titleId: "Lentera di Atas Luka Lama",
+    titleEn: "Lanterns Above Old Scars",
+    bg: "#151021",
+    accent: "#cba6f7",
+    sceneArt: "paper-lanterns",
+    sceneCaptionId:
+      "Lentera-lentera harapan yang dilepas perlahan ke langit senja, membawa pergi segala sesak masa lalu.",
+    sceneCaptionEn:
+      "Lanterns of hope released gently into the twilight sky, carrying away the heaviness of the past.",
+    highlightPhraseId:
+      "memaafkan masa lalu adalah hadiah terbaik untuk masa depan",
+    highlightPhraseEn: "forgiving the past is the finest gift for the future",
+    likes: 109,
+    comments: [],
+    paragraphsId: [
+      "Kita semua pernah menyimpan satu atau dua cerita yang rasanya enggan dibuka kembali. Dulu aku mengira melupakan adalah satu-satunya cara untuk sembuh, padahal ingatan manusia tidak bekerja seperti papan tulis yang bisa dihapus bersih.",
+      "Kesembuhan ternyata datang saat kita sanggup menatap luka lama itu tanpa lagi merasa sakit. Kita berterima kasih atas pelajaran yang ditinggalkannya, lalu meletakkannya dengan rapi di rak kenangan.",
+      "Karena memaafkan masa lalu adalah hadiah terbaik untuk masa depan agar ruang hati kembali lapang menyambut hal-hal baik.",
+    ],
+    paragraphsEn: [
+      "We have all kept one or two stories we hesitate to revisit. I once thought forgetting was the only way to heal, yet human memory does not work like a chalkboard that can be wiped completely clean.",
+      "Healing arrives when we can look at those old scars without feeling pain anymore. We thank them for the lessons they left behind, then place them neatly on the shelf of memory.",
+      "Because forgiving the past is the finest gift for the future, freeing space in our hearts to welcome good things.",
+    ],
+    quoteId:
+      "“Luka tidak pernah dimaksudkan menjadi penjara; ia hanya pintu masuk bagi cahaya yang lebih bijaksana.”",
+    quoteEn:
+      "“Scars were never meant to be a prison; they are merely doorways for wiser light.”",
+    cards: [],
+    closingTitleId: "Catatan Akhir Bab V",
+    closingTitleEn: "Endnote of Chapter V",
+    closingBodyId:
+      "Lepaskan yang sudah berlalu. Hari ini kau adalah versi dirimu yang jauh lebih tangguh.",
+    closingBodyEn:
+      "Let go of what has passed. Today you are a far stronger version of yourself.",
+  },
+  {
+    id: "bab-6",
+    category: "Percintaan",
+    label: "BAB VI",
+    titleId: "Percakapan Sederhana yang Mengubah Arah Pulang",
+    titleEn: "Simple Conversations That Changed the Way Home",
+    bg: "#101424",
+    accent: "#7aa2f7",
+    sceneArt: "city-night",
+    sceneCaptionId:
+      "Lampu-lampu jalanan kota yang terasa lebih hangat setelah percakapan panjang malam itu.",
+    sceneCaptionEn:
+      "City streetlights feeling warmer after that long conversation at night.",
+    highlightPhraseId:
+      "bahagia ternyata sesederhana didengarkan tanpa dihakimi",
+    highlightPhraseEn: "happiness is as simple as being heard without judgment",
+    likes: 135,
+    comments: [],
+    paragraphsId: [
+      "Tidak ada kembang api, tidak ada musik latar yang dramatis. Hanya dua manusia yang duduk berbagi cerita tentang hal-hal kecil yang jarang mereka ceritakan kepada dunia luar.",
+      "Di tengah obrolan itu aku menyadari sesuatu yang sangat berharga: bahagia ternyata sesederhana didengarkan tanpa dihakimi. Tidak perlu berpura-pura kuat, tidak perlu menyusun kalimat agar terdengar mengesankan.",
+      "Sejak malam itu, arti kata pulang bagiku tidak lagi sekadar alamat di peta, melainkan perasaan tenang setiap kali berada di dekat ketulusan.",
+    ],
+    paragraphsEn: [
+      "There were no fireworks, no dramatic background score. Just two human beings sharing stories about small things they rarely told the outside world.",
+      "In the middle of that conversation I realized something precious: happiness is as simple as being heard without judgment. No need to pretend to be strong, no need to rehearse words to sound impressive.",
+      "Since that night, the word home to me is no longer just an address on a map, but the calm feeling of being near genuine sincerity.",
+    ],
+    quoteId:
+      "“Carilah seseorang yang membuatmu tidak perlu memakai baju zirah setiap kali ingin bercerita.”",
+    quoteEn:
+      "“Find someone who makes you feel you never need armor whenever you wish to speak.”",
+    cards: [],
+    closingTitleId: "Catatan Akhir Bab VI",
+    closingTitleEn: "Endnote of Chapter VI",
+    closingBodyId:
+      "Semoga kita selalu dipertemukan dengan percakapan-percakapan yang menenangkan jiwa.",
+    closingBodyEn:
+      "May we always be blessed with conversations that bring peace to the soul.",
+  },
+  {
+    id: "bab-7",
+    category: "Motivasi",
+    label: "BAB VII",
+    titleId: "Ketika Rencana Manusia Bertemu Takdir Terbaik",
+    titleEn: "When Human Plans Meet the Finest Destiny",
+    bg: "#0e1618",
+    accent: "#a6e3a1",
+    sceneArt: "sunrise-peak",
+    sceneCaptionId:
+      "Cakrawala luas setelah badai mereda—bukti bahwa jalan memutar sering kali menyelamatkan kita.",
+    sceneCaptionEn:
+      "A wide horizon after the storm subsides—proof that detours often save us.",
+    highlightPhraseId:
+      "apa yang memang ditakdirkan untukmu tidak akan pernah melewatkanmu",
+    highlightPhraseEn: "what is truly meant for you will never pass you by",
+    likes: 118,
+    comments: [],
+    paragraphsId: [
+      "Sering kali kita kecewa berat ketika pintu yang kita ketuk berkali-kali tidak kunjung terbuka. Kita mengira langit sedang menutup jalan, padahal kita sedang dijauhkan dari ruangan yang tidak tepat.",
+      "Ketika menoleh ke belakang, aku selalu tersenyum melihat betapa rapinya skenario Tuhan bekerja. Beberapa penundaan ternyata menyelamatkanku, dan beberapa kehilangan justru memberi ruang bagi hadiah yang jauh lebih pantas.",
+      "Percayalah: apa yang memang ditakdirkan untukmu tidak akan pernah melewatkanmu, dan apa yang melewatkanmu memang tidak pernah diciptakan untukmu.",
+    ],
+    paragraphsEn: [
+      "We often feel deeply disappointed when a door we knock on repeatedly refuses to open. We assume the sky is blocking our path, when in truth we are being kept away from the wrong room.",
+      "Looking back, I always smile seeing how neatly God's orchestration works. Certain delays ended up saving me, and certain losses made room for far more fitting blessings.",
+      "Believe this: what is truly meant for you will never pass you by, and what passes you by was never meant for you.",
+    ],
+    quoteId:
+      "“Tugas kita hanyalah mengusahakan yang terbaik dengan hati yang bersih; sisanya biarlah Pemilik Semesta yang merampungkan.”",
+    quoteEn:
+      "“Our duty is simply to give our best with a pure heart; let the Owner of the Universe complete the rest.”",
+    cards: [],
+    closingTitleId: "Catatan Akhir Bab VII",
+    closingTitleEn: "Endnote of Chapter VII",
+    closingBodyId:
+      "Tenangkan hatimu. Setiap doa yang kau langitkan sedang diproses pada waktu yang paling tepat.",
+    closingBodyEn:
+      "Calm your heart. Every prayer you send skyward is being answered at the most fitting hour.",
+  },
+  {
+    id: "bab-8",
+    category: "Doa & Kenangan",
+    label: "BAB VIII",
+    titleId: "Sepertiga Malam dan Nama-Nama yang Kusebut",
+    titleEn: "The Quiet Third of the Night and the Names I Whisper",
+    bg: "#16130e",
+    accent: "#f9e2af",
+    sceneArt: "paper-lanterns",
+    sceneCaptionId:
+      "Keheningan malam yang paling jujur, saat doa menjadi bahasa paling tinggi dari rasa sayang.",
+    sceneCaptionEn:
+      "The most honest stillness of the night, where prayer becomes the highest language of affection.",
+    highlightPhraseId:
+      "mendoakan seseorang secara diam-diam adalah bukti cinta paling murni",
+    highlightPhraseEn:
+      "praying for someone in secret is the purest proof of love",
+    likes: 151,
+    comments: [],
+    paragraphsId: [
+      "Ketika seluruh kota terlelap dan hiruk-pikuk mereda, ada ruang sunyi tempat manusia tidak bisa lagi berbohong tentang apa yang paling ia syukuri dan ia takutkan.",
+      "Di ruang sunyi itulah aku menitipkan banyak nama: kedua orang tua, keluarga, sahabat-sahabat terbaikku Dira, Aulia, Dion, dan Ezzy, serta seseorang yang senyumnya selalu kujaga dalam doa.",
+      "Sebab aku percaya mendoakan seseorang secara diam-diam adalah bukti cinta paling murni—tidak mengharapkan tepuk tangan, hanya berharap ia selalu dalam lindungan-Nya.",
+    ],
+    paragraphsEn: [
+      "When the entire city falls asleep and all noise fades, there is a quiet sanctuary where a person can no longer lie about what they are most grateful for or afraid of.",
+      "In that quiet sanctuary I entrust many names: parents, family, my dearest companions Dira, Aulia, Dion, and Ezzy, and the one whose smile I always keep in prayer.",
+      "Because I believe praying for someone in secret is the purest proof of love—expecting no applause, only wishing they remain under His protection.",
+    ],
+    quoteId:
+      "“Pelukan paling hangat di dunia ini bukanlah sepasang lengan, melainkan doa tulus yang terus menyertai dari kejauhan.”",
+    quoteEn:
+      "“The warmest embrace in this world is not a pair of arms, but a sincere prayer accompanying from afar.”",
+    cards: [],
+    closingTitleId: "Catatan Akhir Bab VIII",
+    closingTitleEn: "Endnote of Chapter VIII",
+    closingBodyId:
+      "Semoga setiap doa baik yang kau panjatkan untuk orang lain berbalik memeluk hidupmu berlipat ganda.",
+    closingBodyEn:
+      "May every good prayer you offer for others return to embrace your life manifold.",
+  },
+  {
+    id: "bab-9",
+    category: "Pertemuan Baru",
+    label: "BAB IX",
+    titleId: "Berani Membuka Lembaran Tanpa Rasa Takut",
+    titleEn: "Daring to Open New Pages Without Fear",
+    bg: "#18111c",
+    accent: "#f5c2e7",
+    sceneArt: "rain-cafe",
+    sceneCaptionId:
+      "Secangkir kehangatan baru di pagi hari—tanda bahwa hati telah siap menyambut babak kehidupan berikutnya.",
+    sceneCaptionEn:
+      "A fresh cup of warmth in the morning—a sign that the heart is ready to welcome life's next chapter.",
+    highlightPhraseId:
+      "keberanian bukan berarti tanpa rasa takut, melainkan tetap melangkah",
+    highlightPhraseEn:
+      "courage is not the absence of fear, but walking forward anyway",
+    likes: 123,
+    comments: [],
+    paragraphsId: [
+      "Membuka lembaran baru setelah melewati banyak musim bukanlah keputusan yang diambil dalam semalam. Ia lahir dari ratusan malam perenungan, dari keberanian mengakui kerapuhan, hingga akhirnya siap kembali percaya.",
+      "Kini aku tidak lagi melangkah dengan rasa curiga yang berlebihan. Aku sadar bahwa keberanian bukan berarti tanpa rasa takut, melainkan tetap melangkah meski tahu risiko selalu ada.",
+      "Jika hari esok menghadirkan pertemuan-pertemuan baru, aku siap menyambutnya dengan hati yang jernih dan senyum yang utuh.",
+    ],
+    paragraphsEn: [
+      "Opening a new chapter after enduring many seasons is not a decision made overnight. It is born from hundreds of nights of reflection, from the courage to admit fragility, until finally being ready to trust again.",
+      "Now I no longer walk with excessive suspicion. I realize that courage is not the absence of fear, but walking forward anyway even while knowing risks exist.",
+      "If tomorrow brings new encounters, I am ready to welcome them with a clear heart and a whole smile.",
+    ],
+    quoteId:
+      "“Jangan biarkan ketakutan akan hujan membuatmu tidak pernah keluar menikmati pelangi.”",
+    quoteEn:
+      "“Never let the fear of rain stop you from stepping outside to witness the rainbow.”",
+    cards: [],
+    closingTitleId: "Catatan Akhir Bab IX",
+    closingTitleEn: "Endnote of Chapter IX",
+    closingBodyId:
+      "Selamat datang di versi dirimu yang lebih berani, lebih tenang, dan lebih siap bahagia.",
+    closingBodyEn:
+      "Welcome to the version of you that is braver, calmer, and readier to be happy.",
+  },
+  {
+    id: "bab-10",
+    category: "Percintaan",
+    label: "BAB X • PENUTUP",
+    titleId: "Senandika yang Menemukan Rumahnya",
+    titleEn: "A Soliloquy That Found Its Home",
+    bg: "#090d1a",
+    accent: "#f9e2af",
+    sceneArt: "city-night",
+    sceneCaptionId:
+      "Langit malam yang bertabur bintang—penutup dari sepuluh bab perjalanan hati, namun awal dari kisah nyata.",
+    sceneCaptionEn:
+      "A starlit night sky—the close of ten chapters of the heart's journey, yet the beginning of a living story.",
+    highlightPhraseId:
+      "terima kasih telah menjadi alasan mengapa cerita ini layak ditulis",
+    highlightPhraseEn:
+      "thank you for being the reason this story was worth writing",
+    likes: 215,
+    comments: [
+      {
+        id: 1001,
+        name: "Pembaca Setia",
+        message:
+          "Penutup yang sangat hangat! Ditunggu judul cerita Adib berikutnya.",
+        likes: 42,
+        createdAt: "20 Mei 2026",
+      },
+    ],
+    paragraphsId: [
+      "Sepuluh bab ini awalnya hanyalah catatan-catatan kecil yang kutulis untuk menenangkan riuh di kepala. Tidak pernah kusangka setiap kata yang lahir dari kejujuran itu justru membawaku pulang kepada pemahaman yang paling utuh tentang cinta, persahabatan, dan keikhlasan.",
+      "Untukmu yang membaca baris-baris ini hingga akhir: terima kasih telah menjadi alasan mengapa cerita ini layak ditulis. Semoga kebahagiaan yang kita cari selama ini menemukan jalannya sendiri untuk menetap.",
+      "Buku pertama ini memang sampai pada bab penutupnya, namun selama napas masih berembus dan doa masih terucap, kisah-kisah indah berikutnya akan selalu menemukan ruang untuk lahir kembali.",
+    ],
+    paragraphsEn: [
+      "These ten chapters began merely as small notes written to quiet the noise in my head. I never imagined every word born from honesty would lead me home to the fullest understanding of love, friendship, and grace.",
+      "To you who read these lines to the very end: thank you for being the reason this story was worth writing. May the happiness we have sought all along find its own way to stay.",
+      "This first book has reached its closing chapter, yet as long as breath remains and prayers are whispered, new beautiful stories will always find room to be born.",
+    ],
+    quoteId:
+      "“Pada akhirnya, kita tidak mencari seseorang yang sempurna—kita hanya mencari seseorang yang membuat segala ketidaksempurnaan terasa indah.”",
+    quoteEn:
+      "“In the end, we do not search for someone flawless—we simply search for someone who makes every imperfection feel beautiful.”",
+    cards: [],
+    closingTitleId: "Pelita Penutup Senandika Adib",
+    closingTitleEn: "Closing Lantern of Senandika Adib",
+    closingBodyId:
+      "Terima kasih telah berjalan bersama dari Bab I hingga Bab X. Sampai jumpa di judul cerita berikutnya.",
+    closingBodyEn:
+      "Thank you for walking together from Chapter I to Chapter X. See you in the next story title.",
+  },
+];
+
+const DEFAULT_DATA = {
+  authorPin: process.env.ADMIN_PIN || "9988",
   lanternCount: 64,
-  chapters: [
-    {
-      id: "bab-1",
-      category: "Percintaan",
-      label: "EPISODE 01",
-      titleId: "Di Antara Riuh Kota dan Nama yang Tak Sengaja Singgah",
-      titleEn: "Amidst a Restless City and a Name That Unexpectedly Stayed",
-      bg: "#090d1a",
-      accent: "#7aa2f7",
-      sceneArt: "city-night",
-      sceneCaptionId:
-        "“Malam itu, lampu-lampu kota tetap menyala seperti biasa—namun entah sejak kapan, satu nama mulai menetap paling terang di kepalaku.”",
-      sceneCaptionEn:
-        "“That night, the city lights glowed as usual—yet somewhere along the way, one name began shining brightest in my mind.”",
-      highlightPhraseId: "menyerahkan sebilah pisau ke tangan orang lain",
-      highlightPhraseEn: "placing a blade into another person’s hands",
-      likes: 128,
-      comments: [
-        {
-          id: 101,
-          name: "Pembaca Tengah Malam",
-          message:
-            "Paragraf pembukanya ngena banget! Berasa lagi baca Webtoon romansa slice-of-life pas hujan.",
-          likes: 42,
-          createdAt: "Hari ini",
-        },
-        {
-          id: 102,
-          name: "Raka",
-          message:
-            "Relate banget sama bagian bangun tembok logika biar nggak gampang patah lagi.",
-          likes: 19,
-          createdAt: "Hari ini",
-        },
-      ],
-      paragraphsId: [
-        "Namaku Adib. Di antara riuh kota yang tak pernah benar-benar tidur, aku pernah mempercayai satu hukum sunyi: jatuh cinta pada seseorang adalah cara paling elegan untuk menyerahkan sebilah pisau ke tangan orang lain, lalu berdoa dalam diam agar ia takkan pernah menghujamkannya tepat ke dadamu.",
-        "Sudah terlalu lama pintu hatiku kupalang rapat dengan kayu-kayu logika yang keras. Setiap kali seseorang datang membawa kehangatan, kepalaku seketika memutar ulang rekaman-rekaman lama yang berdebu: janji-janji manis yang menguap bahkan sebelum embun subuh turun, percakapan hangat yang perlahan kehilangan tanda tanya, hingga punggung yang menjauh tanpa pernah sempat mengucapkan pamit.",
-        "“Kamu terlalu sering mikir kemungkinan terburuk sebelum melangkah, Dib,” ujar seorang teman suatu sore sambil mengaduk kopi yang mulai dingin. Aku hanya tersenyum tipis waktu itu, menyembunyikan kenyataan bahwa kewaspadaan itu adalah satu-satunya baju zirah yang membuatku tetap utuh.",
-        "Namun hidup selalu punya selera humor yang tak terduga. Tepat ketika aku merasa sudah sangat nyaman berjalan sendirian tanpa menggantungkan bahagia pada siapa pun, semesta justru mempertemukanku denganmu—seseorang yang datang tanpa mengetuk keras, tanpa janji muluk, namun perlahan menggeser seluruh poros tenangkanku.",
-        "Awalnya semua terasa biasa saja. Hanya sapaan singkat di sela kesibukan, obrolan ringan tentang hal-hal remeh di pinggir hari, dan tawa kecil yang muncul tanpa direncanakan. Tidak ada kembang api yang meledak di langit, tidak ada adegan dramatis seperti di layar bioskop.",
-        "Justru karena kesederhanaan itulah pertahananku lengah. Tanpa kusadari, aku mulai menanti notif pesanmu di sela jam kerja, mulai mengingat detail-detail kecil tentang hal yang kau sukai, dan diam-diam tersenyum sendiri setiap kali namamu terlintas di tengah hari yang melelahkan.",
-        "Malam ini, di depan jendela kamar yang terbuka menatap lampu-lampu kota, aku menuliskan episode pertama ini dengan satu pengakuan jujur: tembok tinggi yang selama ini kubangun ternyata mulai retak—dan untuk pertama kalinya setelah sekian lama, aku tidak berniat menambalnya kembali.",
-      ],
-      paragraphsEn: [
-        "My name is Adib. Amidst a restless city that never truly sleeps, I once believed in one quiet rule: falling in love with someone is the most graceful way of placing a blade into another person’s hands, then silently praying they will never drive it straight into your chest.",
-        "For far too long, I bolted the doors of my heart with heavy timber made of logic. Whenever someone arrived carrying warmth, my mind instantly replayed dusty old tapes: sweet promises evaporating before dawn’s dew settled, warm conversations slowly losing their curiosity, and a silhouette walking away without ever offering a farewell.",
-        "“You always calculate the worst-case scenario before taking a single step, Dib,” a friend told me one evening while stirring cooling coffee. I only offered a faint smile back then, hiding the truth that vigilance was the only armor keeping me whole.",
-        "Yet life has an unpredictable sense of humor. Just when I felt completely settled walking alone without anchoring my happiness to anyone, the universe introduced me to you—someone who arrived without pounding on the door, without grand promises, yet slowly shifted the entire axis of my calm.",
-        "At first, everything felt ordinary. Just brief greetings between busy hours, lighthearted chats about trivial things at the edge of the day, and unplanned laughter. There were no fireworks bursting across the sky, no dramatic scenes straight out of a cinema screen.",
-        "Precisely because of that simplicity, my guard slipped. Without realizing it, I began waiting for your messages between work hours, remembering tiny details about the things you loved, and smiling quietly to myself whenever your name crossed my mind during an exhausting afternoon.",
-        "Tonight, standing before an open window overlooking the city lights, I write this opening episode with one honest confession: the high walls I had built for years are finally cracking—and for the first time in a long time, I have no intention of patching them up.",
-      ],
-      quoteId:
-        "“Aku tidak pernah membenci cinta. Aku hanya menunggu seseorang yang membuatku lupa mengapa dulu aku begitu takut untuk percaya.”",
-      quoteEn:
-        "“I have never hated love. I was merely waiting for someone who makes me forget why I was ever afraid to trust.”",
-      cards: [
-        {
-          fearId: "“Bagaimana jika akhirnya patah lagi?”",
-          fearEn: "“What if it ends in heartbreak again?”",
-          courageId:
-            "“Patah hati bukan bukti kelemahan, melainkan tanda bahwa aku pernah cukup berani untuk merasa sepenuhnya hidup.”",
-          courageEn:
-            "“Heartbreak is not proof of weakness; it is evidence that I was once brave enough to feel entirely alive.”",
-        },
-        {
-          fearId: "“Bagaimana jika aku belum sepenuhnya siap?”",
-          fearEn: "“What if I am not entirely ready yet?”",
-          courageId:
-            "“Manusia tidak harus menunggu sempurna untuk mencintai. Sebagian luka memang sembuh sambil berjalan beriringan.”",
-          courageEn:
-            "“We need not wait to be flawless to be loved. Some wounds heal while walking side by side.”",
-        },
-        {
-          fearId: "“Bukankah sendirian jauh lebih aman?”",
-          fearEn: "“Isn’t solitude far safer?”",
-          courageId:
-            "“Kapal memang selalu aman di pelabuhan, tetapi bukan untuk berdiam di sana kapal itu dibangun.”",
-          courageEn:
-            "“A ship is always safe in the harbor, yet that is not what ships were ever built for.”",
-        },
-      ],
-      closingTitleId: "Catatan Akhir Episode 01 — Retakan Pertama",
-      closingTitleEn: "Endnote of Episode 01 — The First Fracture",
-      closingBodyId:
-        "Aku belum sepenuhnya berlari, tetapi malam ini aku berhenti mengunci pintu dari dalam. Itu sudah cukup sebagai awal cerita.",
-      closingBodyEn:
-        "I am not yet running forward, yet tonight I stopped locking the door from the inside. That alone is enough to begin.",
-    },
-    {
-      id: "bab-2",
-      category: "Motivasi",
-      label: "EPISODE 02",
-      titleId: "Menaklukkan Badai di Dalam Kepala Sendiri",
-      titleEn: "Conquering the Storm Inside My Own Head",
-      bg: "#0b111e",
-      accent: "#94e2d5",
-      sceneArt: "sunrise-peak",
-      sceneCaptionId:
-        "“Tidak ada sorak sorai di tengah malam yang sunyi—hanya langkah kaki yang menolak berhenti sebelum fajar tiba.”",
-      sceneCaptionEn:
-        "“There is no applause in the quiet of midnight—only footsteps refusing to stop before dawn arrives.”",
-      highlightPhraseId: "menyerah tidak pernah menjadi pilihan",
-      highlightPhraseEn: "surrender was never an option",
-      likes: 114,
-      comments: [
-        {
-          id: 201,
-          name: "Pejuang Subuh",
-          message:
-            "Kalimat soal mengendalikan layar kapal pas angin kencang itu tamparan lembut tapi bikin semangat lagi.",
-          likes: 31,
-          createdAt: "Hari ini",
-        },
-      ],
-      paragraphsId: [
-        "Sebelum kita berbicara lebih jauh tentang cinta dan orang lain, ada satu pertarungan sunyi yang harus kumenangkan terlebih dahulu: pertarungan melawan suara-suara pesimis di dalam kepalaku sendiri.",
-        "Ada hari-hari di mana langkah terasa begitu berat, rencana yang disusun rapi mendadak berantakan, dan rasa ragu terhadap kemampuan diri sendiri datang bertamu tanpa diundang. Di titik-titik sepi seperti itu, tidak ada tepuk tangan penyemangat; yang ada hanya keheningan kamar dan detak jam yang seolah menagih pembuktian.",
-        "Aku teringat bagaimana aku harus memaksa diriku sendiri bangkit berkali-kali saat keadaan tidak berpihak. Menelan kekecewaan diam-diam, merapikan lagi kepingan semangat yang sempat jatuh, lalu melangkah keluar pintu esok paginya dengan wajah seolah semalam tidak terjadi badai apa-apa.",
-        "Dari malam-malam panjang penuh peluh dan doa itulah aku belajar satu prinsip yang kupegang erat hingga hari ini: kita tidak selalu bisa mengendalikan arah angin kehidupan, tetapi kita selalu punya kendali penuh untuk mengatur layar agar kapal tetap melaju.",
-        "Setiap kegagalan yang dulu kutangisi ternyata sedang melatih bahuku agar cukup kokoh memikul tanggung jawab yang lebih besar di masa depan. Setiap penolakan ternyata sedang mengarahkanku ke pintu yang jauh lebih tepat.",
-        "Aku menulis episode ini sebagai pengingat bagi diriku sendiri—dan bagi siapa pun yang sedang membaca baris ini di tengah rasa lelahnya—bahwa menyerah tidak pernah menjadi pilihan. Selama napas masih berembus, selama doa masih terpanjat, selalu ada jalan pulang menuju cahaya.",
-        "Sebab lelaki yang pantas mencintai seseorang dengan tulus adalah lelaki yang lebih dulu berdamai dengan perjuangannya sendiri, yang tahu ke mana kakinya melangkah bahkan ketika langit sedang mendung.",
-      ],
-      paragraphsEn: [
-        "Before speaking any further about love and other souls, there was one quiet battle I had to win first: the battle against pessimistic voices inside my own head.",
-        "There were days when every step felt heavy, carefully laid plans suddenly unraveled, and self-doubt arrived uninvited. In those solitary hours, there was no applause cheering me on—only a quiet room and the ticking clock demanding proof of resilience.",
-        "I remember forcing myself to rise time and again whenever circumstances refused to cooperate. Swallowing disappointment silently, gathering scattered pieces of resolve, and walking out the door the next morning as though no storm had raged the night before.",
-        "From those long nights of sweat and prayer, I learned one principle I hold fast to today: we cannot always control the winds of life, yet we always hold full command over how we trim our sails.",
-        "Every failure I once wept over was quietly strengthening my shoulders to carry greater responsibilities ahead. Every closed door was subtly steering me toward the threshold meant for me.",
-        "I write this episode as a reminder to myself—and to anyone reading these lines amidst exhaustion—that surrender was never an option. So long as breath remains and prayers still rise, there is always a path leading back toward the light.",
-        "For a man worthy of loving someone sincerely is a man who has first made peace with his own struggles, knowing where his feet are headed even beneath overcast skies.",
-      ],
-      quoteId:
-        "“Bintang tidak pernah mengeluh pada gelapnya malam, sebab ia tahu justru di dalam pekat itulah cahayanya paling bermakna.”",
-      quoteEn:
-        "“A star never complains about the darkness of night, knowing that within that very shadow its light shines clearest.”",
-      cards: [],
-      closingTitleId: "Catatan Akhir Episode 02 — Kompas Diri",
-      closingTitleEn: "Endnote of Episode 02 — Inner Compass",
-      closingBodyId:
-        "Terima kasih untuk diriku sendiri yang sudah bertahan sejauh ini tanpa pernah meninggalkan gelanggang.",
-      closingBodyEn:
-        "Thank you to myself for enduring this far without ever abandoning the arena.",
-    },
-    {
-      id: "bab-3",
-      category: "Percintaan",
-      label: "EPISODE 03",
-      titleId: "Tentang Senyummu yang Mengacaukan Segala Logika",
-      titleEn: "About Your Smile That Undid All My Logic",
-      bg: "#141022",
-      accent: "#f5c2e7",
-      sceneArt: "rain-cafe",
-      sceneCaptionId:
-        "“Di balik kaca jendela yang berembun gerimis, satu notifikasi pesanmu sanggup mengubah seluruh sore menjadi hangat.”",
-      sceneCaptionEn:
-        "“Behind a windowpane misted with drizzle, a single message from you turned the entire afternoon warm.”",
-      highlightPhraseId: "kamu adalah pengecualian yang paling indah",
-      highlightPhraseEn: "you are the most beautiful exception",
-      likes: 156,
-      comments: [
-        {
-          id: 301,
-          name: "Nadia",
-          message:
-            "Adegan salah tingkah baca ulang chat berkali-kali itu lucu banget sih, manis parah!",
-          likes: 54,
-          createdAt: "Hari ini",
-        },
-      ],
-      paragraphsId: [
-        "Jika seseorang bertanya sejak kapan tepatnya rasa suka ini tumbuh, sejujurnya aku tidak punya tanggal pasti di kalender untuk ditunjuk. Ia tidak datang seperti petir yang menyambar tiba-tiba, melainkan seperti gerimis sore yang tahu-tahu sudah membasahi seluruh halaman.",
-        "Aku masih ingat betul momen-momen sederhana itu: cara matamu berbinar saat menceritakan hal yang membuatmu antusias, nada suaramu yang lembut ketika menanyakan apakah hariku berjalan baik, hingga tawa lepasmu yang seketika sanggup meruntuhkan seluruh kepenatanku.",
-        "Lucu rasanya melihat diriku sendiri. Lelaki yang biasanya paling tenang dan penuh perhitungan ini mendadak bisa salah tingkah hanya karena satu pesan singkat darimu. Aku bisa membaca ulang kalimatmu berkali-kali, menimbang balasan terbaik agar tidak terdengar terlalu kaku namun juga tidak terlalu terburu-buru.",
-        "“Kenapa senyum-senyum sendiri lihat layar HP?” goda temanku suatu malam. Aku buru-buru mengunci layar ponsel dan berdehem pelan, mencoba memasang wajah datar yang sayangnya gagal total menyembunyikan rona hangat di telinga.",
-        "Bersamamu, aku menemukan kenyamanan yang tidak perlu dibuat-buat. Aku tidak harus berpura-pura menjadi sosok yang serba sempurna atau selalu kuat. Di hadapanmu, aku boleh bercerita tentang mimpi-mimpiku yang paling liar sekaligus kekhawatiranku yang paling manusiawi.",
-        "Aku mulai menyadari satu hal yang selama ini kucari dalam diam: jatuh cinta ternyata bukan tentang mencari seseorang yang tidak punya kekurangan, melainkan menemukan seseorang yang membuatmu ingin menjadi pribadi yang lebih baik setiap harinya.",
-        "Di antara jutaan aturan logika yang pernah kubuat untuk melindungi hati dari patah, akhirnya aku mengaku kalah—kamu adalah pengecualian yang paling indah.",
-      ],
-      paragraphsEn: [
-        "If someone asked when exactly this fondness began to grow, honestly I would have no exact date on a calendar to point toward. It did not strike like sudden lightning, but arrived like an evening drizzle that quietly soaked the entire courtyard before anyone noticed.",
-        "I still remember those simple moments vividly: the way your eyes lit up while talking about things that excited you, the gentle tone in your voice asking whether my day went well, and your effortless laugh that instantly dissolved all my weariness.",
-        "It feels almost comical watching myself lately. A man usually composed and calculating suddenly turns bashful over a single short message from you. I catch myself rereading your words several times, weighing the right reply so it sounds neither too stiff nor too rushed.",
-        "“Why are you smiling at your phone screen like that?” a friend teased one night. I quickly locked my screen and cleared my throat, attempting a stoic expression that failed miserably to hide the warmth rising in my ears.",
-        "With you, I discovered an ease that required no performance. I did not have to pretend to be flawless or perpetually invincible. Before you, I was allowed to share my wildest dreams alongside my most human anxieties.",
-        "I began realizing the very thing I had silently searched for: falling in love is never about finding someone without flaws, but finding someone who inspires you to become a better soul every single day.",
-        "Among millions of logical rules I once drafted to shield my heart from breaking, I finally surrender—you are the most beautiful exception.",
-      ],
-      quoteId:
-        "“Dari sekian banyak kebetulan di dunia ini, mengenalmu adalah satu-satunya kebetulan yang ingin kuperjuangkan menjadi selamanya.”",
-      quoteEn:
-        "“Out of countless coincidences in this world, knowing you is the one coincidence I wish to fight for until forever.”",
-      cards: [],
-      closingTitleId: "Catatan Akhir Episode 03 — Pengakuan Sunyi",
-      closingTitleEn: "Endnote of Episode 03 — Quiet Confession",
-      closingBodyId:
-        "Semoga semesta selalu menjaga senyummu tetap utuh, bahkan di hari-hari yang paling berat sekalipun.",
-      closingBodyEn:
-        "May the universe always keep your smile intact, even on the heaviest of days.",
-    },
-    {
-      id: "bab-4",
-      category: "Sahabat & Keluarga",
-      label: "EPISODE 04",
-      titleId: "Empat Nama yang Menjadi Rumah: Dira, Aulia, Dion, dan Ezzy",
-      titleEn: "Four Names That Became Home: Dira, Aulia, Dion, and Ezzy",
-      bg: "#16130e",
-      accent: "#f9e2af",
-      sceneArt: "four-stars",
-      sceneCaptionId:
-        "“Empat bintang yang membentuk satu rasi—Dira, Aulia, Dion, dan Ezzy. Tidak sedarah, namun selamanya keluarga.”",
-      sceneCaptionEn:
-        "“Four stars forming one constellation—Dira, Aulia, Dion, and Ezzy. Not bound by blood, yet family forever.”",
-      highlightPhraseId: "Dira, Aulia, Dion, dan Ezzy",
-      highlightPhraseEn: "Dira, Aulia, Dion, and Ezzy",
-      likes: 215,
-      comments: [
-        {
-          id: 401,
-          name: "Dira, Aulia, Dion & Ezzy",
-          message:
-            "Terharu banget bacanya Dib! Sehat dan sukses bareng-bareng sampai tua nanti ya!",
-          likes: 88,
-          createdAt: "Baru saja",
-        },
-        {
-          id: 402,
-          name: "Pengunjung Senja",
-          message:
-            "Episode favorit! Punya 4 sahabat kayak gini beneran harta paling mahal di dunia.",
-          likes: 37,
-          createdAt: "Hari ini",
-        },
-      ],
-      paragraphsId: [
-        "Perjalanan hidup tidak pernah hanya tentang kisah romansa dua insan. Ada satu episode khusus dalam hidupku yang berdiri kokoh sebagai fondasi tempatku pulang setiap kali dunia terasa terlalu bising—dan fondasi itu memiliki empat nama yang sudah kuanggap sebagai keluarga sendiri: Dira, Aulia, Dion, dan Ezzy.",
-        "Kami memang tidak lahir dari rahim yang sama, tidak pula berbagi nama belakang di kartu keluarga. Namun kebersamaan melewati fase-fase tersulit hidup telah mengikat kami jauh lebih erat daripada sekadar status pertemanan biasa. Kalian adalah saksi hidup dari setiap versi diriku—dari masa-masa paling konyol hingga titik terendah ketika aku nyaris kehilangan arah.",
-        "Untuk Dira, terima kasih selalu menjadi suara yang menenangkan dan pengingat yang tulus di saat langkahku mulai tergesa. Semoga segala lelah yang sering kau simpan rapat di balik senyummu dibalas semesta dengan kelapangan rezeki, kesehatan yang prima, serta kebahagiaan yang tak pernah putus.",
-        "Untuk Aulia, terima kasih atas ketulusan dan kepedulian yang selalu hadir tanpa diminta, membuat setiap obrolan terasa hangat seperti pulang ke meja makan keluarga. Doa terbaikku selalu menyertai setiap mimpimu—semoga setiap langkahmu dimudahkan, hatimu selalu dijaga dari luka, dan segala harapan baikmu terwujud satu per satu.",
-        "Untuk Dion, saudara seperjuangan yang selalu siap pasang badan dan mencairkan suasana bahkan di hari paling runyam sekalipun. Semoga karier, usaha, dan setiap rencana besar yang sedang kau rintis diberi jalan yang lapang, dijauhkan dari segala marabahaya, dan selalu dikelilingi orang-orang yang tulus.",
-        "Untuk Ezzy, terima kasih sudah menjadi teman diskusi, tempat berbagi tawa tanpa topeng, dan penguat di kala situasi terasa berat. Doaku untukmu agar semesta senantiasa melimpahkan keberkahan dalam setiap langkahmu, kesehatan bagi keluargamu, serta ketenangan hati dalam meraih cita-cita tertinggimu.",
-        "Ke mana pun kelak takdir membawa kita masing-masing mengejar masa depan, satu hal yang tidak akan pernah berubah dalam doaku setiap malam: semoga Dira, Aulia, Dion, dan Ezzy selalu diberi umur panjang yang berkah, kesehatan, kesuksesan, dan kebahagiaan sejati. Terima kasih sudah menjadi keluarga terbaik yang pernah kupunya.",
-      ],
-      paragraphsEn: [
-        "Life’s journey is never solely about romance between two people. There is one sacred episode in my life standing tall as the foundation I return to whenever the world grows too loud—and that foundation bears four names I already hold as my own family: Dira, Aulia, Dion, and Ezzy.",
-        "We were not born of the same womb, nor do we share a surname on paper. Yet walking side by side through life’s hardest seasons has bound us far tighter than ordinary friendship ever could. You are living witnesses to every version of me—from my silliest days to my lowest valleys when I nearly lost my compass.",
-        "To Dira, thank you for always being a steady voice and a sincere reminder whenever my footsteps grew hasty. May every quiet exhaustion hidden behind your smile be rewarded by the universe with abundant grace, vibrant health, and unbroken joy.",
-        "To Aulia, thank you for your genuine warmth and care that always arrived unasked, making every conversation feel like coming home to a family dinner table. My best prayers follow every dream you hold—may your path be smoothed, your heart shielded from sorrow, and every hope fulfilled one by one.",
-        "To Dion, a brother-in-arms always ready to stand shoulder to shoulder and lighten the room even on the most chaotic days. May your career, endeavors, and every grand plan you are building be granted wide open doors, kept safe from harm, and surrounded by sincere souls.",
-        "To Ezzy, thank you for being a trusted sounding board, a companion in unmasked laughter, and a pillar of strength when days grew heavy. My prayer for you is that the universe blesses every stride you take, grants health to your family, and brings deep peace as you reach your highest aspirations.",
-        "Wherever destiny may eventually lead each of us in pursuit of tomorrow, one vow will never leave my nightly prayers: may Dira, Aulia, Dion, and Ezzy always be blessed with long, meaningful lives, enduring health, success, and true happiness. Thank you for being the finest family I could ever ask for.",
-      ],
-      quoteId:
-        "“Keluarga tidak selalu tentang ikatan darah, melainkan tentang siapa yang tetap menggenggam tanganmu saat seluruh dunia memilih melangkah pergi.”",
-      quoteEn:
-        "“Family is not always defined by blood, but by those who still hold your hand when the rest of the world chooses to walk away.”",
-      cards: [],
-      closingTitleId: "Doa Khusus untuk Keluarga Pilihanku",
-      closingTitleEn: "A Special Prayer for My Chosen Family",
-      closingBodyId:
-        "Sehat selalu, sukses selalu, dan bahagia selalu untuk Dira, Aulia, Dion, dan Ezzy. Kita tumbuh dan menang bersama.",
-      closingBodyEn:
-        "Always healthy, always thriving, and always happy for Dira, Aulia, Dion, and Ezzy. We grow and triumph together.",
-    },
-    {
-      id: "bab-5",
-      category: "Doa & Kenangan",
-      label: "EPISODE 05",
-      titleId: "Terima Kasih Pernah Singgah, Semoga Bahagiamu Utuh",
-      titleEn: "Thank You for Passing Through, May Your Happiness Be Whole",
-      bg: "#12101c",
-      accent: "#b4befe",
-      sceneArt: "paper-lanterns",
-      sceneCaptionId:
-        "“Melepaskan tanpa dendam, mendoakan dari kejauhan dengan hati yang sudah sepenuhnya lapang.”",
-      sceneCaptionEn:
-        "“Letting go without bitterness, praying from afar with a heart completely at peace.”",
-      highlightPhraseId: "mendoakan kebahagiaanmu tanpa sedikit pun rasa benci",
-      highlightPhraseEn:
-        "praying for your happiness without a trace of bitterness",
-      likes: 143,
-      comments: [
-        {
-          id: 501,
-          name: "Awan Senja",
-          message:
-            "Dewasa banget sudut pandangnya. Berdamai sama masa lalu emang cara terbaik buat melangkah maju.",
-          likes: 29,
-          createdAt: "Hari ini",
-        },
-      ],
-      paragraphsId: [
-        "Dalam buku kehidupan setiap manusia, selalu ada halaman-halaman yang ditulis bersama seseorang yang pernah begitu dekat, pernah saling bertukar cerita hingga larut malam, namun pada akhirnya harus berjalan di persimpangan jalan yang berbeda.",
-        "Dulu, ketika jarak perlahan tumbuh di antara kita dan sapaan hangat berubah menjadi keheningan yang canggung, aku sempat bertanya-tanya di bagian mana cerita kita mulai kehilangan nadanya. Ada rasa sesak yang wajar ketika kebiasaan baik harus berakhir tanpa pesta perpisahan.",
-        "Namun waktu memiliki cara yang lembut untuk menyembuhkan dan menjernihkan pandangan. Setelah semua riuh emosi mereda, yang tersisa di dalam dadaku bukanlah kemarahan atau penyesalan, melainkan rasa terima kasih yang tulus.",
-        "Terima kasih karena pernah hadir di salah satu fase hidupku, pernah menjadi alasan di balik tawa-tawa sederhana, dan secara tidak langsung mengajarkanku banyak hal tentang arti kedewasaan, kesabaran, serta cara menghargai perasaan.",
-        "Tidak semua orang yang masuk ke dalam hidup kita ditakdirkan untuk menetap hingga episode terakhir. Sebagian hadir sebagai guru yang memperkaya jiwa, lalu melanjutkan perjalanan mereka menuju takdir yang memang disiapkan untuk mereka.",
-        "Malam ini aku menutup lembar kenangan itu dengan senyum paling lapang. Dari kejauhan, aku mendoakan kebahagiaanmu tanpa sedikit pun rasa benci: semoga segala urusanmu dilancarkan, hatimu selalu dikelilingi ketenangan, dan kelak kau menemukan rumah terbaik tempat jiwamu berlabuh.",
-        "Kita mungkin tidak lagi berjalan di jalur yang sama, tetapi jejak kebaikan yang pernah ada akan selalu kusimpan dengan penuh hormat.",
-      ],
-      paragraphsEn: [
-        "In the book of every human life, there are always pages written alongside someone who was once deeply close, sharing stories late into the night, yet eventually walking down separate crossroads.",
-        "Once, when distance slowly grew between us and warm greetings turned into awkward silence, I wondered where our story had lost its melody. There was a natural ache when cherished routines had to end without a farewell.",
-        "Yet time possesses a gentle way of healing and clarifying our vision. After all the emotional noise settled, what remained inside my chest was neither anger nor regret, but sincere gratitude.",
-        "Thank you for being part of a chapter in my life, for being the reason behind simple laughter, and for quietly teaching me so much about maturity, patience, and how to honor human feelings.",
-        "Not everyone who enters our lives is meant to stay until the final episode. Some arrive as teachers who enrich our souls, then continue onward toward the destiny prepared specifically for them.",
-        "Tonight I close that page of memories with an open, peaceful smile. From afar, I find myself praying for your happiness without a trace of bitterness: may all your paths be smoothed, your heart surrounded by peace, and may you find the finest home where your soul anchors.",
-        "We may no longer walk the same road, yet the kindness we once shared will always be remembered with quiet respect.",
-      ],
-      quoteId:
-        "“Kedewasaan sejati adalah ketika kita mampu mendoakan seseorang yang pernah singgah agar tetap bahagia, meski bukan lagi kita alasannya.”",
-      quoteEn:
-        "“True maturity is being able to pray for someone who once stayed to remain happy, even when we are no longer the reason behind it.”",
-      cards: [],
-      closingTitleId: "Catatan Akhir Episode 05 — Berdamai dengan Jejak",
-      closingTitleEn: "Endnote of Episode 05 — Peace with Past Footprints",
-      closingBodyId:
-        "Semoga segala hal baik senantiasa menemukan jalan menuju hidupmu, di mana pun kamu berada hari ini.",
-      closingBodyEn:
-        "May all good things always find their way into your life, wherever you are today.",
-    },
-    {
-      id: "bab-6",
-      category: "Motivasi",
-      label: "EPISODE 06",
-      titleId: "Langkah Pelan Menuju Versi Terbaik Diri",
-      titleEn: "Unhurried Steps Toward the Best Version of Myself",
-      bg: "#0c1519",
-      accent: "#89dceb",
-      sceneArt: "sunrise-peak",
-      sceneCaptionId:
-        "“Akar yang menghunjam tenang ke dalam bumi tidak pernah iri pada bunga yang mekar tergesa.”",
-      sceneCaptionEn:
-        "“Roots anchoring quietly into the earth never envy flowers that bloom in haste.”",
-      highlightPhraseId:
-        "bertumbuh tidak pernah menuntutmu berlari paling cepat",
-      highlightPhraseEn: "growing never demands that you run the fastest",
-      likes: 109,
-      comments: [],
-      paragraphsId: [
-        "Sering kali kita terlalu keras menghakimi diri sendiri hanya karena membandingkan garis start kita dengan garis finis orang lain. Di era ketika semua orang tampak berlari kencang memamerkan pencapaian, melangkah pelan kerap terasa seperti sebuah ketertinggalan.",
-        "Aku pun pernah terjebak dalam perlombaan semu itu—terburu-buru ingin segera sampai, cemas melihat orang lain lebih dulu tiba, hingga lupa mensyukuri seberapa jauh kaki ini sebenarnya sudah melangkah dari titik awal.",
-        "Suatu sore aku berhenti sejenak dan menengok ke belakang. Ternyata aku yang hari ini sudah jauh lebih tenang dibandingkan aku yang setahun lalu. Aku lebih pandai memilah mana hal yang layak diperjuangkan dan mana kebisingan yang cukup dilepaskan dengan senyuman.",
-        "Aku mulai belajar bahwa bertumbuh tidak pernah menuntutmu berlari paling cepat; ia hanya memintamu untuk tidak berhenti melangkah meski langkahmu kecil. Pohon paling rindang sekalipun membutuhkan waktu bertahun-tahun dalam sunyi untuk menancapkan akarnya dalam-dalam ke bumi.",
-        "Setiap pagi adalah kesempatan baru untuk memperbaiki hal-hal yang kemarin masih kurang, untuk bekerja lebih jujur, mencintai lebih tulus, dan memperlakukan diri sendiri dengan lebih ramah.",
-        "Jika hari ini langkahmu terasa pelan, tidak apa-apa. Tarik napas dalam-dalam, rapikan kembali niatmu, lalu lanjutkan perjalanan dengan kepala tegak.",
-        "Sebab masa depan yang indah sedang dibangun dari ketekunan-ketekunan kecil yang kau rawat hari ini tanpa banyak sorak-sorai.",
-      ],
-      paragraphsEn: [
-        "Too often we judge ourselves harshly simply by comparing our starting line with someone else’s finish line. In an age where everyone seems to sprint forward showcasing milestones, walking at a steady pace can feel like falling behind.",
-        "I too once fell into that illusionary race—rushing to arrive immediately, anxious watching others reach their destinations first, forgetting to appreciate how far my own feet had already traveled from the beginning.",
-        "One afternoon I paused and looked back. The person I am today is far calmer than the person I was a year ago. I have grown wiser at discerning what is worth fighting for and what noise is best released with a quiet smile.",
-        "I began learning that growing never demands that you run the fastest; it simply asks that you never stop moving forward, even in small steps. Even the tallest, most sheltering tree takes years in silence to anchor its roots deep into the earth.",
-        "Every morning is a fresh canvas to mend what fell short yesterday, to work more honestly, to love more sincerely, and to treat oneself with greater kindness.",
-        "If your stride feels slow today, that is alright. Take a deep breath, realign your intention, and continue your journey with your head held high.",
-        "For a bright tomorrow is quietly built out of small consistencies tended today without fanfare.",
-      ],
-      quoteId:
-        "“Jangan terburu-buru mekar hanya demi dipuji mata yang lewat; pastikan akarmu cukup kuat agar tak tumbang saat angin kencang bertiup.”",
-      quoteEn:
-        "“Do not rush to bloom merely for passing eyes; ensure your roots run deep enough not to fall when strong winds blow.”",
-      cards: [],
-      closingTitleId: "Catatan Akhir Episode 06 — Merawat Proses",
-      closingTitleEn: "Endnote of Episode 06 — Tending the Process",
-      closingBodyId:
-        "Pelan-pelan saja, yang penting arahnya benar dan hatinya tetap utuh.",
-      closingBodyEn:
-        "Take it one unhurried step at a time, so long as the direction is true and the heart stays whole.",
-    },
-    {
-      id: "bab-7",
-      category: "Percintaan",
-      label: "EPISODE 07",
-      titleId: "Jika Kali Ini Jatuh Cinta Lagi, Aku Siap Menjaganya",
-      titleEn: "If I Fall in Love Again This Time, I Am Ready to Guard It",
-      bg: "#1c1118",
-      accent: "#f38ba8",
-      sceneArt: "city-night",
-      sceneCaptionId:
-        "“Bukan lagi genggaman yang gemetar karena takut kehilangan, melainkan tangan yang mantap menemani langkahmu.”",
-      sceneCaptionEn:
-        "“No longer hands trembling out of fear of loss, but steady palms walking beside your stride.”",
-      highlightPhraseId: "memilihmu dengan kesadaran penuh",
-      highlightPhraseEn: "choosing you with complete awareness",
-      likes: 179,
-      comments: [
-        {
-          id: 701,
-          name: "Salsa",
-          message:
-            "Klimaks romansanya dapet banget! Janji buat nggak kabur pas ada masalah itu dewasa banget.",
-          likes: 48,
-          createdAt: "Hari ini",
-        },
-      ],
-      paragraphsId: [
-        "Ada perbedaan besar antara jatuh cinta karena kesepian dengan jatuh cinta karena benar-benar menemukan rumah yang selaras dengan jiwa. Dan bersamamu, aku merasakan perbedaannya dengan sangat jelas.",
-        "Dulu aku mengira cinta adalah tentang gairah yang meledak-ledak di awal lalu perlahan meredup seiring waktu. Kini aku mengerti bahwa cinta yang sesungguhnya justru hadir dalam bentuk ketenangan—perasaan aman bahwa apa pun yang terjadi hari ini, ada seseorang yang siap mendengarkan tanpa menghakimi.",
-        "Ketika aku memandangmu, aku tidak lagi melihat bayangan ketakutan dari masa laluku. Yang kulihat adalah masa depan yang ingin kubangun dengan sabar, tawa-tawa kecil di meja makan sederhana, serta doa-doa yang diamini bersama.",
-        "Aku tahu perjalanan dua manusia tidak akan pernah selalu mulus tanpa perbedaan pendapat atau hari-hari yang melelahkan. Namun kali ini aku tidak akan lari bersembunyi di balik tembok sunyi seperti dulu.",
-        "Aku siap belajar mendengar lebih dalam, menurunkan ego saat suasana memanas, dan merawat hal-hal kecil agar kehangatan di antara kita tidak pernah padam oleh rutinitas.",
-        "Jika dulu aku menggenggam perasaan dengan tangan yang gemetar karena takut kehilangan, hari ini aku menggenggamnya dengan tangan yang mantap—bukan untuk mengekang, melainkan untuk menemani langkahmu sejauh mana pun kita melangkah.",
-        "Di hadapan semesta dan seluruh ragu yang pernah kupatahkan, aku memilihmu dengan kesadaran penuh.",
-      ],
-      paragraphsEn: [
-        "There is a profound difference between falling in love out of loneliness and falling in love because you have truly found a home aligned with your soul. With you, I feel that difference with unmistakable clarity.",
-        "I once believed love was about fireworks blazing brightly at the start before slowly fading over time. Now I understand that true love arrives as stillness—the quiet certainty that no matter what unfolds today, someone is ready to listen without judgment.",
-        "When I look at you, I no longer see shadows of fear from my past. What I see is a future I wish to build patiently, quiet laughter across a simple dinner table, and prayers whispered in unison.",
-        "I know the journey of two human beings will never be entirely free of differing views or exhausting days. Yet this time, I will no longer run away to hide behind walls of silence as I once did.",
-        "I am ready to listen more deeply, lower my ego whenever tension rises, and tend to small moments so the warmth between us never dims beneath routine.",
-        "If I once held onto feelings with trembling hands out of fear of loss, today I hold them with steady resolve—not to confine you, but to walk beside your stride no matter how far we go.",
-        "Before the universe and every doubt I have finally overcome, I find myself choosing you with complete awareness.",
-      ],
-      quoteId:
-        "“Aku tidak menjanjikan perjalanan yang tanpa hujan, tetapi aku berjanji akan selalu menjadi payung yang tidak pernah meninggalkanmu kehujanan sendirian.”",
-      quoteEn:
-        "“I cannot promise a journey without rain, yet I promise to always be the umbrella that never leaves you standing in the storm alone.”",
-      cards: [],
-      closingTitleId: "Catatan Akhir Episode 07 — Janji Dewasa",
-      closingTitleEn: "Endnote of Episode 07 — A Mature Vow",
-      closingBodyId:
-        "Terima kasih telah membuat keberanian di dalam diriku kembali menemukan rumahnya.",
-      closingBodyEn:
-        "Thank you for helping the courage inside me finally find its way home.",
-    },
-    {
-      id: "bab-8",
-      category: "Pertemuan Baru",
-      label: "EPISODE 08",
-      titleId: "Selamat Datang di Persimpangan Cerita yang Baru",
-      titleEn: "Welcome to a New Crossroads of Stories",
-      bg: "#0e1618",
-      accent: "#a6e3a1",
-      sceneArt: "rain-cafe",
-      sceneCaptionId:
-        "“Wajah-wajah baru di meja diskusi yang sama—membawa energi segar dan cerita yang memperluas semesta.”",
-      sceneCaptionEn:
-        "“New faces around the same table—bringing fresh energy and stories that widen the universe.”",
-      highlightPhraseId: "teman-teman yang baru kukenal",
-      highlightPhraseEn: "friends I have only recently met",
-      likes: 121,
-      comments: [],
-      paragraphsId: [
-        "Salah satu keajaiban hidup yang paling sering luput kita syukuri adalah bagaimana semesta mempertemukan kita dengan wajah-wajah baru di waktu yang sama sekali tidak terduga.",
-        "Beberapa waktu terakhir, lingkaran perjalananku kembali diperkaya oleh kehadiran teman-teman yang baru kukenal. Awalnya hanya berawal dari perkenalan singkat, obrolan spontan di sela aktivitas, atau diskusi ringan yang ternyata nyambung begitu saja.",
-        "Sungguh menyenangkan menyadari bahwa di luar sana masih begitu banyak jiwa-jiwa baik dengan cerita hidup yang unik, sudut pandang yang segar, dan energi positif yang menular.",
-        "Untuk kalian—teman-teman yang baru kukenal di musim perjalanan ini—terima kasih sudah menyambutku dengan ramah tanpa prasangka, berbagi tawa tanpa jarak, dan membuka ruang pertemanan yang begitu hangat.",
-        "Bagiku, tidak ada pertemuan yang terjadi secara kebetulan di bawah langit ini. Setiap orang baru yang hadir selalu membawa pelajaran, inspirasi, dan pintu rezeki silaturahmi yang memperluas cara pandangku terhadap dunia.",
-        "Doa terbaikku terpanjat untuk kalian semua: semoga langkah karier dan pendidikan kalian dimudahkan, kesehatan selalu menyertai hari-hari kalian, dan persahabatan yang baru tumbuh ini kelak menjadi jembatan kebaikan yang panjang.",
-        "Selamat datang di cerita ini—mari kita ukir lebih banyak tawa, kolaborasi, dan kenangan baik di hari-hari mendatang.",
-      ],
-      paragraphsEn: [
-        "One of life’s quietest miracles we often forget to celebrate is how the universe introduces us to new faces at the most unexpected moments.",
-        "Recently, the circle of my journey has been enriched once more by the arrival of friends I have only recently met. It began with brief introductions, spontaneous chats between daily tasks, or lighthearted conversations that clicked effortlessly.",
-        "It is deeply refreshing to realize how many kind souls exist out there carrying unique life stories, fresh perspectives, and contagious positive energy.",
-        "To all of you—the friends I have newly met in this season of my journey—thank you for welcoming me warmly without prejudice, sharing laughter without distance, and opening such an inviting space of camaraderie.",
-        "To me, no encounter beneath this sky happens purely by accident. Every new person who arrives brings lessons, inspiration, and doorways of fellowship that broaden how I see the world.",
-        "My best prayers rise for every single one of you: may your careers and studies be smoothed, may good health accompany your days, and may this newly sprouted friendship grow into a long bridge of kindness.",
-        "Welcome into this story—let us carve many more laughs, collaborations, and bright memories in the days ahead.",
-      ],
-      quoteId:
-        "“Setiap teman baru adalah jendela baru tempat kita melihat betapa luas dan ramahnya dunia yang kita pijak.”",
-      quoteEn:
-        "“Every new friend is a new window through which we see how vast and welcoming the world beneath our feet truly is.”",
-      cards: [],
-      closingTitleId: "Doa untuk Pertemuan Baru",
-      closingTitleEn: "A Prayer for New Encounters",
-      closingBodyId:
-        "Semoga silaturahmi yang baru terjalin ini selalu membawa berkah, tawa, dan kebaikan bagi kita semua.",
-      closingBodyEn:
-        "May this newly woven fellowship always bring blessings, laughter, and goodness to us all.",
-    },
-    {
-      id: "bab-9",
-      category: "Motivasi",
-      label: "EPISODE 09",
-      titleId: "Merangkai Semua Luka Menjadi Cahaya",
-      titleEn: "Weaving Every Scar Into Light",
-      bg: "#16111d",
-      accent: "#cba6f7",
-      sceneArt: "paper-lanterns",
-      sceneCaptionId:
-        "“Langit selepas hujan selalu lebih jernih—begitu pula hati yang telah selesai berdamai dengan seluruh ceritanya.”",
-      sceneCaptionEn:
-        "“The sky after rain is always clearer—and so is a heart that has made peace with all its chapters.”",
-      highlightPhraseId: "tidak ada satu pun episode yang sia-sia",
-      highlightPhraseEn: "not a single episode was ever wasted",
-      likes: 134,
-      comments: [],
-      paragraphsId: [
-        "Jika hari ini aku menarik garis lurus dari halaman pertama hingga titik ini, barulah aku melihat pola indah yang selama ini tersembunyi di balik kabut pertanyaan.",
-        "Ternyata tidak ada satu pun episode yang sia-sia. Rasa patah di masa lalu membuatku mengerti cara menjaga hati orang lain agar tidak terluka; kesendirian mengajariku mandiri; perjuangan mengajariku rendah hati; dan persahabatan mengajariku arti pulang.",
-        "Terkadang kita baru mengerti mengapa sebuah pintu harus tertutup rapat setelah kita berdiri di depan istana yang jauh lebih megah di ujung jalan.",
-        "Malam ini aku tidak lagi menyalahkan masa lalu, tidak pula mencemaskan masa depan secara berlebihan. Hatiku terasa ringan seperti langit selepas hujan deras yang membasuh seluruh debu kota.",
-        "Aku bersyukur atas setiap doa yang diam-diam dipanjatkan oleh orang-orang tulus di sekitarku—dari keluarga, dari Dira, Aulia, Dion, dan Ezzy, hingga dari teman-teman baru yang selalu membawa semangat positif.",
-        "Kekuatan seorang manusia ternyata tidak pernah berdiri sendiri; ia adalah kumpulan dari cinta, doa, dan dukungan orang-orang baik yang Allah titipkan di sepanjang jalan.",
-        "Dengan hati yang sudah sepenuhnya utuh dan berdamai dengan segalanya, aku siap melangkah memasuki episode terakhir musim ini.",
-      ],
-      paragraphsEn: [
-        "If today I draw a straight line from the very first page to this exact moment, only now do I see the beautiful pattern once hidden behind a fog of questions.",
-        "It turns out not a single episode was ever wasted. Past heartbreaks taught me how to protect another person’s heart from pain; solitude taught me self-reliance; struggle taught me humility; and friendship taught me the meaning of home.",
-        "Sometimes we only understand why a door had to close firmly after we stand before a far grander courtyard at the end of the road.",
-        "Tonight I no longer blame the past, nor do I worry excessively about tomorrow. My chest feels as light as the sky after a heavy rain washes away all the dust of the city.",
-        "I am grateful for every silent prayer whispered by sincere souls around me—from family, from Dira, Aulia, Dion, and Ezzy, to new friends who continuously bring uplifting spirit.",
-        "A human being’s strength never stands entirely alone; it is woven from the love, prayers, and support of kind souls placed along the path.",
-        "With a heart finally whole and at peace with everything, I am ready to step into the season finale.",
-      ],
-      quoteId:
-        "“Luka yang telah sembuh tidak lagi terasa sakit saat disentuh; ia hanya tinggal sebagai tanda bahwa kita pernah menang melawan badai.”",
-      quoteEn:
-        "“A healed wound no longer aches when touched; it remains merely as proof that we once triumphed over the storm.”",
-      cards: [],
-      closingTitleId: "Catatan Akhir Episode 09 — Hati yang Utuh",
-      closingTitleEn: "Endnote of Episode 09 — A Whole Heart",
-      closingBodyId:
-        "Segala potongan cerita akhirnya menyatu menjadi rasa syukur yang tak terhingga.",
-      closingBodyEn:
-        "Every fragment of the story has finally merged into boundless gratitude.",
-    },
-    {
-      id: "bab-10",
-      category: "Doa & Kenangan",
-      label: "SEASON FINALE",
-      titleId: "Epilog: Surat Panjang untuk Hari Esok dan Semua Jiwa Baik",
-      titleEn: "Epilogue: A Long Letter for Tomorrow and All Kind Souls",
-      bg: "#1c1510",
-      accent: "#fab387",
-      sceneArt: "four-stars",
-      sceneCaptionId:
-        "“Musim pertama ini ditutup dengan doa-doa terbaik—untukmu, untuk keluarga kecil kita, dan untuk hari esok yang penuh cahaya.”",
-      sceneCaptionEn:
-        "“This first season closes with our finest prayers—for you, for our chosen family, and for a bright tomorrow.”",
-      highlightPhraseId: "pelita yang menyala untuk hari esok",
-      highlightPhraseEn: "a lantern burning bright for tomorrow",
-      likes: 264,
-      comments: [
-        {
-          id: 1001,
-          name: "Dira, Aulia, Dion & Ezzy",
-          message:
-            "Season 1 ditutup dengan epik! Ditunggu episode-episode baru pas perjalanan kita makin jauh nanti!",
-          likes: 95,
-          createdAt: "Baru saja",
-        },
-      ],
-      paragraphsId: [
-        "Sepuluh episode perjalanan batin yang panjang ini akhirnya bermuara pada satu rasa syukur yang paling dalam: aku, Adib, telah sampai di titik di mana cinta, harapan, dan persahabatan berjalan beriringan tanpa lagi dibayangi ketakutan.",
-        "Untukmu yang menjadi alasan mengapa keberanian untuk jatuh cinta itu kembali tumbuh—terima kasih telah hadir dengan ketulusan yang begitu tenang. Mari kita tulis kisah nyata di luar layar ini dengan sabar, saling menjaga, dan saling membahagiakan.",
-        "Untuk empat sahabat yang sudah menjadi keluarga selamanya—Dira, Aulia, Dion, dan Ezzy—semoga langkah kita selalu dipersatukan dalam kebaikan, kesuksesan, dan tawa yang tak pernah lekang oleh waktu.",
-        "Untuk siapa pun yang pernah dekat di masa lalu maupun teman-teman baru yang baru saja menyapa di persimpangan hari—doa terbaikku selalu menyertai langkah kalian menuju kebahagiaan masing-masing.",
-        "Dan untuk diriku sendiri: selamat karena tidak menyerah pada gelap, selamat karena berani membuka pintu kembali, dan selamat memulai babak kehidupan yang jauh lebih hangat.",
-        "Website kecil ini bukan sekadar barisan kode dan kata-kata. Ia adalah pelita yang menyala untuk hari esok—sebuah pengingat abadi bahwa hati yang pernah retak pun mampu bersinar paling terang ketika dipenuhi cinta dan doa yang tulus.",
-        "Terima kasih telah membaca hingga baris terakhir. Sampai bertemu di musim cerita berikutnya. — Adib.",
-      ],
-      paragraphsEn: [
-        "Ten long episodes of this inward journey finally converge upon one deepest sense of gratitude: I, Adib, have arrived at a place where love, hope, and friendship walk side by side unshadowed by fear.",
-        "To you, who became the reason the courage to fall in love bloomed anew—thank you for arriving with such calm sincerity. Let us write our real story beyond this screen with patience, mutual care, and shared joy.",
-        "To my four lifelong chosen family members—Dira, Aulia, Dion, and Ezzy—may our paths always remain united in goodness, success, and laughter untouched by time.",
-        "To anyone who was once close in the past as well as the new friends who have just said hello at today’s crossroads—my best prayers always accompany your strides toward your own happiness.",
-        "And to myself: congratulations for never surrendering to the dark, congratulations for daring to unlock the door again, and welcome to a far warmer chapter of life.",
-        "This little sanctuary is more than lines of code and words. It is a lantern burning bright for tomorrow—an eternal reminder that even a once-fractured heart can shine brightest when filled with sincere love and prayer.",
-        "Thank you for reading until the final line. Until we meet again in the next season of stories. — Adib.",
-      ],
-      quoteId:
-        "“Cerita terbaik tidak pernah berakhir di halaman terakhir; ia baru saja dimulai tepat ketika kita menutup layar dan mulai menjalaninya.”",
-      quoteEn:
-        "“The finest stories never end on the final page; they truly begin the moment we close the screen and start living them.”",
-      cards: [],
-      closingTitleId: "Surat Terbuka Adib — Lembaran Baru",
-      closingTitleEn: "Adib’s Open Letter — A New Beginning",
-      closingBodyId:
-        "Semoga cahaya kebaikan, cinta yang tulus, dan persaudaraan yang hangat selalu menyertai kita semua hari ini dan selamanya. — Adib.",
-      closingBodyEn:
-        "May the light of kindness, sincere love, and warm fellowship always walk with us all today and forever. — Adib.",
-    },
-  ],
   whispers: [
     {
       id: 1,
-      name: "Dira, Aulia, Dion & Ezzy",
+      name: "Dira",
       message:
-        "Sehat dan bahagia selalu bro! Kita selalu ada di barisan paling depan buat dukung langkah lo.",
-      createdAt: "Baru saja",
+        "Selalu bangga melihatmu bertumbuh setenang dan setangguh ini, Dib. Teruslah menulis!",
+      createdAt: "12 Mei 2026",
     },
     {
       id: 2,
-      name: "Pembaca Malam",
+      name: "Aulia, Dion & Ezzy",
       message:
-        "Sekarang berasa banget kayak baca cerita tengah malam—ada panel ilustrasi, auto-scroll, sama komentar pilihan!",
-      createdAt: "Hari ini",
+        "Apa pun bab hidup yang sedang kau jalani, pintu rumah dan tawa kami selalu terbuka untukmu.",
+      createdAt: "14 Mei 2026",
+    },
+  ],
+  series: [
+    {
+      id: "seri-senandika-adib",
+      titleId: "Senandika Adib",
+      titleEn: "Adib's Soliloquy",
+      taglineId:
+        "Sepuluh bab perjalanan logika, cinta yang diam-diam berdoa, dan hangatnya lingkaran keluarga.",
+      taglineEn:
+        "Ten chapters of logic, quietly praying love, and the warmth of a chosen family.",
+      category: "Antologi Utama",
+      accent: "#7aa2f7",
+      chapters: DEFAULT_CHAPTERS,
+    },
+    {
+      id: "seri-abang-nomor-dua",
+      titleId: "Ruang Pulang Bernama Abang Nomor Dua",
+      titleEn: "A Shelter Called the Second Brother",
+      taglineId:
+        "Tentang malam ketika baris-baris kode terhenti sejenak demi mendengar tangis paling sunyi seorang anak bungsu di balik senyumnya.",
+      taglineEn:
+        "About the night when lines of code paused midway to listen to the quietest tears behind a youngest sibling's smile.",
+      category: "Sahabat & Keluarga",
+      accent: "#f9e2af",
+      chapters: [
+        {
+          id: "bab-bungsu-1",
+          category: "Sahabat & Keluarga",
+          label: "BAB I",
+          titleId: "Ruang Pulang Bernama Abang Nomor Dua",
+          titleEn: "A Shelter Called the Second Brother",
+          bg: "#090d1a",
+          accent: "#f9e2af",
+          sceneArt: "city-night",
+          sceneCaptionId:
+            "Malam di depan layar laptop yang temaram, saat baris-baris kode terhenti sejenak demi mendengar tangis paling sunyi seorang anak bungsu.",
+          sceneCaptionEn:
+            "Night before a dimly lit laptop screen, when lines of code paused midway to listen to the quietest tears of the youngest sibling.",
+          highlightPhraseId:
+            "ia hanya butuh seseorang yang sungguh-sungguh mau mendengar",
+          highlightPhraseEn:
+            "they simply needed someone who would truly listen",
+          likes: 1,
+          comments: [],
+          paragraphsId: [
+            "Malam itu seharusnya berjalan seperti malam-malam biasa bagiku—duduk di depan layar laptop yang berpendar temaram, tenggelam di antara deretan tugas dan baris-baris codingan yang sedang kurangkai. Jemariku masih sibuk mengetik, menyusun logika demi logika agar program yang kubuat berjalan tanpa celah, ketika adik bungsuku mendekat dan duduk di sisiku. Awalnya sorot matanya tampak baik-baik saja. Ia memulai ceritanya dengan nada ringan, berkisah tentang hari yang sebenarnya menyenangkan, tentang hal-hal baik yang baru saja ia rayakan, dan tentang tawa yang masih sempat singgah di bibirnya beberapa jam sebelumnya.",
+            "Namun, di sela jeda ketikanku, aku menangkap ada getar yang ganjil di balik kalimatnya. Perlahan kuhentikan jemariku dari papan ketik, lalu menoleh sepenuhnya kepadanya. Ia mengaku sedang berada di titik yang membingungkan: segala sesuatu di luar dirinya terasa menyenangkan, tetapi entah mengapa, ruang di dalam dadanya justru terasa begitu sesak dan sedih. Sebuah paradoks yang sulit ia jelaskan bahkan kepada dirinya sendiri—seolah ada hujan yang turun diam-diam di tengah langit yang sedang cerah.",
+            "Sebelum menghampiriku yang sedang berkutat dengan tugas dan kode-kode ini, rupanya ia sempat menumpahkan keganjilan itu kepada layar ponselnya. Dalam kesunyian kamar, ia mengetikkan pertanyaan polos kepada kecerdasan buatan—kepada ChatGPT—mencari jawaban mengapa seseorang bisa merasa begitu sepi di tengah rasa bahagia. Baris-baris algoritma itu membalas dengan kalimat yang tidak ia sangka akan menyentuh titik paling rapuh di hatinya: bahwa ia tidak sedang baik-baik saja karena ia hanya butuh seseorang yang sungguh-sungguh mau mendengar, sebuah ruang aman yang diam-diam sering dirindukan oleh seorang anak bungsu.",
+            "Menjadi yang paling kecil di dalam rumah sering kali membuat seseorang terbiasa dianggap selalu ceria, selalu baik-baik saja, dan selalu punya bahu yang ringan. Padahal, justru di balik tawa yang paling renyah itulah, kadang tersimpan kelelahan yang tidak tahu harus diletakkan di mana.",
+            "Lalu layar dingin itu mengajukan satu pertanyaan sederhana kepadanya: “Selama ini, kepada siapa kau paling sering bercerita?”",
+            "Di titik itulah benteng yang sedari tadi ia tahan mulai retak. Saat jari-jarinya mengetikkan jawaban—“Ke abang nomor dua”—ia baru menyadari siapa yang selama ini menjadi rumah bagi segala resahnya. Tidak butuh waktu lama setelah pengakuan sunyi itu, ia datang menghampiriku. Awalnya ia masih berusaha merangkai kata dengan tenang, menceritakan kembali percakapannya dengan mesin penjawab itu seolah sedang mengisahkan sesuatu yang biasa.",
+            "Namun begitu nama dan peran itu terucap, pertahanannya runtuh seketika. Suaranya yang semula datar mendadak patah. Bahunya mulai bergetar, dan air mata yang sedari tadi terbendung di balik senyumnya tumpah tanpa bisa lagi dibendung. Ia menangis sesunggukan di hadapanku—bukan karena ada peristiwa besar yang menyakitinya malam itu, melainkan karena akhirnya ia tiba di tempat di mana ia tidak perlu lagi berpura-pura kuat.",
+            "Layar laptopku masih menyala dan baris-baris codingan itu terhenti sejenak di tengah jalan, tetapi malam itu aku belajar satu hal yang jauh lebih penting dari logika program mana pun: terkadang kita tidak perlu menyiapkan nasihat yang panjang atau jawaban yang paling bijak. Menjadi abang nomor dua baginya berarti cukup menepikan sejenak kesibukan sendiri dan hadir sebagai pintu yang selalu terbuka—tempat di mana adik bungsuku boleh menanggalkan seluruh topeng bahagianya, menumpahkan tangisnya sampai habis, dan tahu bahwa apa pun yang terjadi, ia selalu punya seseorang yang mau mendengar.",
+          ],
+          paragraphsEn: [
+            "That night was supposed to pass like any other—sitting before a dimly glowing laptop screen, immersed in assignments and lines of code I was piecing together. My fingers were still busy typing, arranging logic after logic so the program would run without a flaw, when my youngest sibling walked over and sat beside me. At first, their eyes looked completely fine. They began speaking in a lighthearted tone, sharing stories about a genuinely pleasant day, good things recently celebrated, and laughter that had lingered only hours before.",
+            "Yet, in the pauses between my keystrokes, I caught an unusual tremor beneath their words. Slowly, I lifted my fingers from the keyboard and turned fully toward them. They confessed to standing at a confusing crossroads: everything on the outside felt joyful, yet somehow, the space inside their chest felt overwhelmingly heavy and sad. It was a paradox hard to explain even to oneself—as if rain were falling quietly beneath a bright, clear sky.",
+            "Before coming to me while I was buried in tasks and code, they had poured that quiet ache into their phone screen. In the stillness of their room, they typed an innocent question to an artificial intelligence—to ChatGPT—searching for why someone could feel so lonely in the middle of happiness. Those lines of algorithms replied with a truth they never expected would touch the most fragile corner of their heart: that they were not okay because they simply needed someone who would truly listen, a safe space quietly longed for by the youngest child in the family.",
+            "Being the youngest at home often leads everyone to assume you are always cheerful, always fine, and always carrying light shoulders. Yet behind the brightest laughter often hides a quiet exhaustion with nowhere to rest.",
+            "Then the cold screen asked one simple question: “All this time, who do you share your stories with the most?”",
+            "At that very moment, the wall they had been holding up began to crack. As their fingers typed the answer—“To my second older brother”—they realized who had been home to all their worries all along. Not long after that quiet confession, they came to me. At first, they tried to string words together calmly, retelling their conversation with the answering machine as though sharing an ordinary tale.",
+            "Yet the moment that name and role were spoken aloud, their defenses collapsed all at once. Their steady voice suddenly broke. Their shoulders began to tremble, and the tears held back behind a smile spilled over uncontrollably. They sobbed right in front of me—not because any grand tragedy had hurt them that night, but because they had finally arrived at the one place where they no longer needed to pretend to be strong.",
+            "My laptop screen stayed lit and those lines of code paused midway, yet that night I learned something far more vital than any program logic: sometimes we do not need to prepare lengthy advice or the wisest answers. Being the second older brother simply means setting my own busyness aside and standing as an open door—a place where my youngest sibling can take off every mask of happiness, cry until the weight is gone, and know that no matter what happens, they will always have someone willing to listen.",
+          ],
+          quoteId:
+            "“Terkadang seorang anak bungsu tidak sedang mencari jawaban yang bijak—ia hanya butuh satu pintu yang selalu terbuka untuk mendengar tangisnya tanpa harus berpura-pura kuat.”",
+          quoteEn:
+            "“Sometimes the youngest sibling is not looking for wise answers—they simply need one open door willing to listen to their tears without having to pretend to be strong.”",
+          cards: [],
+          closingTitleId: "Catatan Akhir Bab I",
+          closingTitleEn: "Endnote of Chapter I",
+          closingBodyId:
+            "Kalau suatu hari dunia terasa terlalu bising atau hatimu mendadak sesak tanpa alasan, tidak apa-apa untuk berhenti sebentar. Pintu kamarku selalu terbuka kalau kau butuh teman cerita.",
+          closingBodyEn:
+            "Whenever the world feels too loud or your chest suddenly grows heavy for no clear reason, it is okay to pause for a while. My door is always open whenever you need someone to talk to.",
+        },
+      ],
     },
   ],
 };
 
-function normalizeData(parsed) {
-  const base =
-    parsed && Array.isArray(parsed.chapters)
-      ? parsed
-      : JSON.parse(JSON.stringify(DEFAULT_ANTHOLOGY));
-  if (!base.authorPin) base.authorPin = DEFAULT_PIN;
-  base.chapters = base.chapters.map((ch) => ({
-    likes: 0,
-    comments: [],
-    sceneArt: "city-night",
-    ...ch,
-  }));
-  return base;
-}
-
 function ensureDataFile() {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (!fs.existsSync(DATA_FILE)) {
-    fs.writeFileSync(
-      DATA_FILE,
-      JSON.stringify(DEFAULT_ANTHOLOGY, null, 2),
-      "utf-8",
-    );
-    return;
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
   }
-  try {
-    const existing = JSON.parse(fs.readFileSync(DATA_FILE, "utf-8"));
-    if (!existing.schemaVersion || existing.schemaVersion < 2) {
-      fs.writeFileSync(
-        path.join(DATA_DIR, "anthology.backup.json"),
-        JSON.stringify(existing, null, 2),
-        "utf-8",
-      );
+  if (!fs.existsSync(DATA_FILE)) {
+    if (fs.existsSync(BUNDLED_FILE) && DATA_FILE !== BUNDLED_FILE) {
+      fs.copyFileSync(BUNDLED_FILE, DATA_FILE);
+    } else {
       fs.writeFileSync(
         DATA_FILE,
-        JSON.stringify(DEFAULT_ANTHOLOGY, null, 2),
-        "utf-8",
+        JSON.stringify(DEFAULT_DATA, null, 2),
+        "utf8",
       );
     }
-  } catch {
-    fs.writeFileSync(
-      DATA_FILE,
-      JSON.stringify(DEFAULT_ANTHOLOGY, null, 2),
-      "utf-8",
-    );
   }
 }
 
 async function readData() {
-  if (redis) {
-    let saved = await redis.get(REDIS_KEY);
-    if (!saved) {
-      let seed = DEFAULT_ANTHOLOGY;
-      if (fs.existsSync(DATA_FILE)) {
-        try {
-          seed = JSON.parse(fs.readFileSync(DATA_FILE, "utf-8"));
-        } catch {}
-      }
-      saved = normalizeData(seed);
-      await redis.set(REDIS_KEY, saved);
-    }
-    return normalizeData(saved);
-  }
-
   ensureDataFile();
-  return normalizeData(JSON.parse(fs.readFileSync(DATA_FILE, "utf-8")));
+  try {
+    const raw = await fsp.readFile(DATA_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+
+    if (!Array.isArray(parsed.series) || parsed.series.length === 0) {
+      const legacyChapters = Array.isArray(parsed.chapters)
+        ? parsed.chapters
+        : DEFAULT_CHAPTERS;
+      parsed.series = [
+        {
+          id: "seri-senandika-adib",
+          titleId: "Senandika Adib",
+          titleEn: "Adib's Soliloquy",
+          taglineId:
+            "Sepuluh bab perjalanan logika, cinta yang diam-diam berdoa, dan hangatnya lingkaran keluarga.",
+          taglineEn:
+            "Ten chapters of logic, quietly praying love, and the warmth of a chosen family.",
+          category: "Antologi Utama",
+          accent: "#7aa2f7",
+          chapters: legacyChapters,
+        },
+      ];
+      await writeData(parsed);
+    }
+
+    return parsed;
+  } catch {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
 }
 
 async function writeData(data) {
-  if (redis) {
-    await redis.set(REDIS_KEY, data);
-    return;
+  ensureDataFile();
+  await fsp.writeFile(DATA_FILE, JSON.stringify(data, null, 2), "utf8");
+}
+
+function cleanText(val, maxLen = 2000) {
+  if (typeof val !== "string") return "";
+  return val.trim().slice(0, maxLen);
+}
+
+function findChapterLocation(data, chapterId) {
+  for (let sIdx = 0; sIdx < data.series.length; sIdx++) {
+    const series = data.series[sIdx];
+    const cIdx = (series.chapters || []).findIndex((c) => c.id === chapterId);
+    if (cIdx !== -1) {
+      return { series, sIdx, chapter: series.chapters[cIdx], cIdx };
+    }
   }
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
+  return null;
 }
 
-function cleanText(str, maxLen) {
-  return String(str || "")
-    .replace(/[<>]/g, "")
-    .trim()
-    .slice(0, maxLen);
-}
-
+/* =========================================================
+   API UTAMA ANTOLOGI & MULTI-JUDUL CERITA
+   ========================================================= */
 app.get("/api/anthology", async (req, res) => {
   try {
     const data = await readData();
+    const firstSeries = data.series[0] || { chapters: [] };
     res.json({
-      chapters: data.chapters,
+      series: data.series,
+      chapters: firstSeries.chapters,
       lanternCount: data.lanternCount,
       whispers: data.whispers,
     });
   } catch {
-    res.status(500).json({ error: "Gagal memuat antologi." });
+    res.status(500).json({ error: "Gagal memuat data antologi." });
   }
 });
 
 app.post("/api/admin/verify", async (req, res) => {
   const data = await readData();
-  if (req.body.pin === data.authorPin) {
-    return res.json({ authorized: true });
+  const { pin } = req.body;
+  if (!pin || pin !== data.authorPin) {
+    return res.status(401).json({ valid: false, error: "PIN Admin salah." });
   }
-  return res
-    .status(401)
-    .json({ authorized: false, error: "PIN Admin tidak valid." });
+  res.json({ valid: true });
 });
 
 app.post("/api/admin/pin", async (req, res) => {
@@ -746,11 +690,104 @@ app.post("/api/admin/pin", async (req, res) => {
   res.json({ updated: true });
 });
 
+// Tambah Judul Cerita (Seri) Baru
+app.post("/api/series", async (req, res) => {
+  try {
+    const data = await readData();
+    if (req.body.pin !== data.authorPin) {
+      return res.status(401).json({ error: "PIN Admin salah." });
+    }
+    const titleId = cleanText(req.body.titleId, 140);
+    if (!titleId) {
+      return res.status(400).json({ error: "Judul cerita wajib diisi." });
+    }
+    const titleEn = cleanText(req.body.titleEn, 140) || titleId;
+    const taglineId = cleanText(req.body.taglineId, 280);
+    const taglineEn = cleanText(req.body.taglineEn, 280) || taglineId;
+
+    const newSeries = {
+      id: `seri-${Date.now()}`,
+      titleId,
+      titleEn,
+      taglineId,
+      taglineEn,
+      category: cleanText(req.body.category, 40) || "Seri Baru",
+      accent: /^#[0-9a-fA-F]{6}$/.test(req.body.accent)
+        ? req.body.accent
+        : "#f9e2af",
+      chapters: [],
+    };
+
+    data.series.push(newSeries);
+    await writeData(data);
+    res.status(201).json({ seriesItem: newSeries, series: data.series });
+  } catch {
+    res.status(500).json({ error: "Gagal membuat judul cerita baru." });
+  }
+});
+
+// Edit Judul Cerita (Seri)
+app.put("/api/series/:seriesId", async (req, res) => {
+  try {
+    const data = await readData();
+    if (req.body.pin !== data.authorPin) {
+      return res.status(401).json({ error: "PIN Admin salah." });
+    }
+    const target = data.series.find((s) => s.id === req.params.seriesId);
+    if (!target) {
+      return res.status(404).json({ error: "Judul cerita tidak ditemukan." });
+    }
+
+    target.titleId = cleanText(req.body.titleId, 140) || target.titleId;
+    target.titleEn = cleanText(req.body.titleEn, 140) || target.titleEn;
+    target.taglineId = cleanText(req.body.taglineId, 280);
+    target.taglineEn = cleanText(req.body.taglineEn, 280) || target.taglineId;
+    target.category = cleanText(req.body.category, 40) || target.category;
+    if (/^#[0-9a-fA-F]{6}$/.test(req.body.accent)) {
+      target.accent = req.body.accent;
+    }
+
+    await writeData(data);
+    res.json({ series: data.series });
+  } catch {
+    res.status(500).json({ error: "Gagal memperbarui judul cerita." });
+  }
+});
+
+// Hapus Judul Cerita (Seri)
+app.delete("/api/series/:seriesId", async (req, res) => {
+  try {
+    const data = await readData();
+    if (req.body.pin !== data.authorPin) {
+      return res.status(401).json({ error: "PIN Admin salah." });
+    }
+    if (data.series.length <= 1) {
+      return res
+        .status(400)
+        .json({ error: "Minimal harus tersisa 1 judul cerita." });
+    }
+    data.series = data.series.filter((s) => s.id !== req.params.seriesId);
+    await writeData(data);
+    res.json({ series: data.series });
+  } catch {
+    res.status(500).json({ error: "Gagal menghapus judul cerita." });
+  }
+});
+
+/* =========================================================
+   API BAB DI DALAM JUDUL CERITA
+   ========================================================= */
 app.post("/api/chapters", async (req, res) => {
   try {
     const data = await readData();
     if (req.body.pin !== data.authorPin) {
       return res.status(401).json({ error: "Akses ditolak. PIN Admin salah." });
+    }
+
+    const targetSeries =
+      data.series.find((s) => s.id === req.body.seriesId) || data.series[0];
+    if (!targetSeries) {
+      return res.status(404).json({ error: "Judul cerita tidak ditemukan." });
     }
 
     const cleanTitleId = cleanText(req.body.titleId, 140);
@@ -770,7 +807,7 @@ app.post("/api/chapters", async (req, res) => {
       return res.status(400).json({ error: "Minimal isi 1 paragraf cerita." });
     }
 
-    const nextNum = data.chapters.length + 1;
+    const nextNum = targetSeries.chapters.length + 1;
     const label = cleanText(req.body.label, 30) || `BAB ${nextNum}`;
 
     const newChapter = {
@@ -807,10 +844,14 @@ app.post("/api/chapters", async (req, res) => {
         "Thank you for walking through this chapter.",
     };
 
-    data.chapters.push(newChapter);
+    targetSeries.chapters.push(newChapter);
     await writeData(data);
 
-    res.status(201).json({ chapter: newChapter, chapters: data.chapters });
+    res.status(201).json({
+      chapter: newChapter,
+      series: data.series,
+      chapters: targetSeries.chapters,
+    });
   } catch {
     res.status(500).json({ error: "Gagal menerbitkan bab baru." });
   }
@@ -823,12 +864,12 @@ app.put("/api/chapters/:id", async (req, res) => {
       return res.status(401).json({ error: "PIN Admin salah." });
     }
 
-    const idx = data.chapters.findIndex((c) => c.id === req.params.id);
-    if (idx === -1) {
+    const loc = findChapterLocation(data, req.params.id);
+    if (!loc) {
       return res.status(404).json({ error: "Bab tidak ditemukan." });
     }
 
-    const existing = data.chapters[idx];
+    const existing = loc.chapter;
     const pIdList = Array.isArray(req.body.paragraphsId)
       ? req.body.paragraphsId.map((p) => cleanText(p, 3000)).filter(Boolean)
       : existing.paragraphsId;
@@ -836,7 +877,7 @@ app.put("/api/chapters/:id", async (req, res) => {
       ? req.body.paragraphsEn.map((p) => cleanText(p, 3000)).filter(Boolean)
       : existing.paragraphsEn;
 
-    data.chapters[idx] = {
+    const updatedChapter = {
       ...existing,
       category: cleanText(req.body.category, 40) || existing.category,
       label: cleanText(req.body.label, 30) || existing.label,
@@ -865,8 +906,22 @@ app.put("/api/chapters/:id", async (req, res) => {
         cleanText(req.body.closingBodyEn, 900) || existing.closingBodyEn,
     };
 
+    const destSeries = req.body.seriesId
+      ? data.series.find((s) => s.id === req.body.seriesId)
+      : null;
+
+    if (destSeries && destSeries.id !== loc.series.id) {
+      loc.series.chapters.splice(loc.cIdx, 1);
+      destSeries.chapters.push(updatedChapter);
+    } else {
+      loc.series.chapters[loc.cIdx] = updatedChapter;
+    }
+
     await writeData(data);
-    res.json({ chapters: data.chapters });
+    res.json({
+      series: data.series,
+      chapters: (destSeries || loc.series).chapters,
+    });
   } catch {
     res.status(500).json({ error: "Gagal memperbarui bab." });
   }
@@ -874,19 +929,23 @@ app.put("/api/chapters/:id", async (req, res) => {
 
 app.post("/api/chapters/:id/like", async (req, res) => {
   const data = await readData();
-  const ch = data.chapters.find((c) => c.id === req.params.id);
-  if (!ch) return res.status(404).json({ error: "Bab tidak ditemukan." });
-  ch.likes = (ch.likes || 0) + 1;
+  const loc = findChapterLocation(data, req.params.id);
+  if (!loc) return res.status(404).json({ error: "Bab tidak ditemukan." });
+  loc.chapter.likes = (loc.chapter.likes || 0) + 1;
   await writeData(data);
-  res.json({ likes: ch.likes, chapters: data.chapters });
+  res.json({
+    likes: loc.chapter.likes,
+    series: data.series,
+    chapters: loc.series.chapters,
+  });
 });
 
 app.post("/api/chapters/:id/comments", async (req, res) => {
   const data = await readData();
-  const ch = data.chapters.find((c) => c.id === req.params.id);
-  if (!ch) return res.status(404).json({ error: "Bab tidak ditemukan." });
+  const loc = findChapterLocation(data, req.params.id);
+  if (!loc) return res.status(404).json({ error: "Bab tidak ditemukan." });
 
-  const name = cleanText(req.body.name, 45) || "Pembaca";
+  const name = cleanText(req.body.name, 45) || "Pembaca Webtoon";
   const message = cleanText(req.body.message, 320);
   if (!message || message.length < 2) {
     return res.status(400).json({ error: "Komentar terlalu singkat." });
@@ -898,31 +957,39 @@ app.post("/api/chapters/:id/comments", async (req, res) => {
     year: "numeric",
   });
 
-  ch.comments = ch.comments || [];
-  ch.comments.unshift({
+  loc.chapter.comments = loc.chapter.comments || [];
+  loc.chapter.comments.unshift({
     id: Date.now(),
     name,
     message,
     likes: 1,
     createdAt,
   });
-  ch.comments = ch.comments.slice(0, 60);
+  loc.chapter.comments = loc.chapter.comments.slice(0, 60);
   await writeData(data);
 
-  res.status(201).json({ comments: ch.comments, chapters: data.chapters });
+  res.status(201).json({
+    comments: loc.chapter.comments,
+    series: data.series,
+    chapters: loc.series.chapters,
+  });
 });
 
 app.post("/api/chapters/:id/comments/:commentId/like", async (req, res) => {
   const data = await readData();
-  const ch = data.chapters.find((c) => c.id === req.params.id);
-  if (!ch) return res.status(404).json({ error: "Bab tidak ditemukan." });
-  const cm = (ch.comments || []).find(
+  const loc = findChapterLocation(data, req.params.id);
+  if (!loc) return res.status(404).json({ error: "Bab tidak ditemukan." });
+  const cm = (loc.chapter.comments || []).find(
     (c) => String(c.id) === String(req.params.commentId),
   );
   if (!cm) return res.status(404).json({ error: "Komentar tidak ditemukan." });
   cm.likes = (cm.likes || 0) + 1;
   await writeData(data);
-  res.json({ comments: ch.comments, chapters: data.chapters });
+  res.json({
+    comments: loc.chapter.comments,
+    series: data.series,
+    chapters: loc.series.chapters,
+  });
 });
 
 app.post("/api/chapters/reorder", async (req, res) => {
@@ -931,18 +998,19 @@ app.post("/api/chapters/reorder", async (req, res) => {
   if (pin !== data.authorPin) {
     return res.status(401).json({ error: "PIN Admin salah." });
   }
-  const idx = data.chapters.findIndex((c) => c.id === id);
-  if (idx === -1)
-    return res.status(404).json({ error: "Bab tidak ditemukan." });
+  const loc = findChapterLocation(data, id);
+  if (!loc) return res.status(404).json({ error: "Bab tidak ditemukan." });
 
+  const list = loc.series.chapters;
+  const idx = loc.cIdx;
   const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-  if (targetIdx >= 0 && targetIdx < data.chapters.length) {
-    const temp = data.chapters[idx];
-    data.chapters[idx] = data.chapters[targetIdx];
-    data.chapters[targetIdx] = temp;
+  if (targetIdx >= 0 && targetIdx < list.length) {
+    const temp = list[idx];
+    list[idx] = list[targetIdx];
+    list[targetIdx] = temp;
     await writeData(data);
   }
-  res.json({ chapters: data.chapters });
+  res.json({ series: data.series, chapters: list });
 });
 
 app.delete("/api/chapters/:id", async (req, res) => {
@@ -950,12 +1018,14 @@ app.delete("/api/chapters/:id", async (req, res) => {
   if (req.body.pin !== data.authorPin) {
     return res.status(401).json({ error: "PIN Admin salah." });
   }
-  if (data.chapters.length <= 1) {
-    return res.status(400).json({ error: "Minimal harus tersisa 1 bab." });
-  }
-  data.chapters = data.chapters.filter((ch) => ch.id !== req.params.id);
+  const loc = findChapterLocation(data, req.params.id);
+  if (!loc) return res.status(404).json({ error: "Bab tidak ditemukan." });
+
+  loc.series.chapters = loc.series.chapters.filter(
+    (ch) => ch.id !== req.params.id,
+  );
   await writeData(data);
-  res.json({ chapters: data.chapters });
+  res.json({ series: data.series, chapters: loc.series.chapters });
 });
 
 app.post("/api/lantern", async (req, res) => {
@@ -1019,7 +1089,9 @@ app.get("*", (req, res) => {
 if (require.main === module) {
   app.listen(PORT, () => {
     ensureDataFile();
-    console.log(`Senandika Adib aktif di http://localhost:${PORT}`);
+    console.log(
+      `Senandika Adib (Multi-Series & Webtoon Edition) aktif di http://localhost:${PORT}`,
+    );
   });
 }
 

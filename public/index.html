@@ -25,10 +25,10 @@
       <button
         id="open-chapters-btn"
         class="chapters-pill-btn"
-        aria-label="Buka Daftar Bab"
+        aria-label="Buka Rak Judul & Daftar Bab"
       >
         <span class="brand-dot"></span>
-        <span>SENANDIKA ADIB</span>
+        <span id="nav-series-title">SENANDIKA ADIB</span>
         <span id="chapter-count-badge" class="badge-count">10</span>
       </button>
 
@@ -70,7 +70,7 @@
       </div>
     </header>
 
-    <!-- Bilah Kontrol Melayang Bawah + Pemutar BGM Lana Del Rey & The 1975 -->
+    <!-- Bilah Kontrol Melayang Bawah + Pemutar BGM Lana Del Rey & you! - LANY -->
     <nav class="webtoon-dock" aria-label="Navigasi Bab & Musik Latar">
       <button id="dock-prev-btn" class="dock-btn" title="Bab Sebelumnya">
         &lsaquo; Sebelumnya
@@ -101,7 +101,7 @@
         <button
           id="bgm-switch-btn"
           class="dock-btn dock-track-switch"
-          title="Ganti Lagu: Lana Del Rey / About You - The 1975"
+          title="Ganti Lagu: Lana Del Rey / you! - LANY"
         >
           &#8644;
         </button>
@@ -118,7 +118,7 @@
 
     <audio id="bgm-audio-player" preload="metadata"></audio>
 
-    <!-- Laci Daftar Bab & Lingkaran Sahabat -->
+    <!-- Laci Rak Judul Cerita, Daftar Bab & Lingkaran Sahabat -->
     <div id="drawer-backdrop" class="backdrop"></div>
     <aside id="chapter-drawer" class="chapter-drawer" aria-hidden="true">
       <div class="drawer-header">
@@ -137,9 +137,15 @@
         </button>
       </div>
 
+      <!-- Rak Judul Cerita (Pilih Buku / Seri) -->
+      <div class="series-rack-box">
+        <span class="series-rack-label">PILIH JUDUL CERITA</span>
+        <div id="series-selector-list" class="series-selector-list"></div>
+      </div>
+
       <div class="drawer-main-tabs">
         <button class="drawer-tab-btn active" data-dtab="drawer-episodes-pane">
-          Daftar Bab
+          Daftar Bab (<span id="drawer-ep-count">10</span>)
         </button>
         <button class="drawer-tab-btn" data-dtab="drawer-cast-pane">
           Lingkaran Sahabat
@@ -278,7 +284,7 @@
       </div>
     </aside>
 
-    <!-- Studio Admin Tersembunyi -->
+    <!-- Studio Admin Tersembunyi (Multi-Judul & Multi-Bab) -->
     <div id="writer-backdrop" class="backdrop"></div>
     <section id="writer-modal" class="writer-modal" aria-hidden="true">
       <div class="writer-header">
@@ -299,8 +305,8 @@
 
       <div id="pin-gate" class="pin-gate">
         <p>
-          Masukkan PIN rahasia penulis untuk mengelola bab cerita dan doa
-          pembaca:
+          Masukkan PIN rahasia penulis untuk mengelola judul cerita, bab, dan
+          doa pembaca:
         </p>
         <div class="pin-row">
           <input
@@ -321,8 +327,11 @@
           <button
             type="button"
             class="admin-tab-btn active"
-            data-tab="tab-editor"
+            data-tab="tab-series"
           >
+            Judul Cerita (<span id="admin-series-count">1</span>)
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tab-editor">
             Tulis / Edit Bab
           </button>
           <button type="button" class="admin-tab-btn" data-tab="tab-manage">
@@ -336,7 +345,83 @@
           </button>
         </div>
 
-        <div id="tab-editor" class="admin-tab-panel">
+        <!-- TAB 1: KELOLA & BUAT JUDUL CERITA (BUKU / SERI) -->
+        <div id="tab-series" class="admin-tab-panel">
+          <form id="series-composer-form" class="composer-form">
+            <input type="hidden" id="editing-series-id" value="" />
+            <div id="series-edit-banner" class="edit-banner hidden">
+              <span>Sedang mengedit Judul Cerita.</span>
+              <button
+                type="button"
+                id="cancel-series-edit-btn"
+                class="mini-outline-btn"
+              >
+                Batal Edit
+              </button>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="series-title-id">Judul Cerita Utama (ID)</label>
+                <input
+                  type="text"
+                  id="series-title-id"
+                  placeholder="Contoh: Di Balik Hujan Bulan Desember"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="series-title-en"
+                  >Judul Cerita (English - Opsional)</label
+                >
+                <input
+                  type="text"
+                  id="series-title-en"
+                  placeholder="Contoh: Beneath the December Rain"
+                />
+              </div>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="series-tagline-id">Sinopsis / Subjudul (ID)</label>
+                <input
+                  type="text"
+                  id="series-tagline-id"
+                  placeholder="Deskripsi singkat tentang cerita ini..."
+                />
+              </div>
+              <div class="field-group">
+                <label for="series-accent">Warna Tema Judul Cerita</label>
+                <select id="series-accent">
+                  <option value="#7aa2f7">Biru Malam Rindu</option>
+                  <option value="#f38ba8">Senja Merah Muda (Romansa)</option>
+                  <option value="#f9e2af">
+                    Emas Hangat (Keluarga &amp; Doa)
+                  </option>
+                  <option value="#a6e3a1">Hijau Teduh (Harapan Baru)</option>
+                  <option value="#cba6f7">Lembayung Refleksi</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="composer-actions" style="margin-bottom: 1.3rem">
+              <span id="series-status" class="form-feedback"></span>
+              <button
+                type="submit"
+                id="submit-series-btn"
+                class="primary-gold-btn"
+              >
+                + Buat Judul Cerita Baru
+              </button>
+            </div>
+          </form>
+
+          <div id="admin-series-manage" class="admin-manage-list"></div>
+        </div>
+
+        <!-- TAB 2: TULIS / EDIT BAB DI DALAM JUDUL CERITA -->
+        <div id="tab-editor" class="admin-tab-panel hidden">
           <form id="chapter-composer-form" class="composer-form">
             <input type="hidden" id="editing-chapter-id" value="" />
             <div id="edit-mode-banner" class="edit-banner hidden">
@@ -350,13 +435,20 @@
               </button>
             </div>
 
+            <div class="field-group" style="margin-bottom: 0.9rem">
+              <label for="comp-series-id"
+                >Masukkan Bab Ini ke Judul Cerita:</label
+              >
+              <select id="comp-series-id" required></select>
+            </div>
+
             <div class="composer-grid-3">
               <div class="field-group">
                 <label for="comp-label">Label Bab</label>
                 <input
                   type="text"
                   id="comp-label"
-                  placeholder="Contoh: BAB XI"
+                  placeholder="Contoh: BAB I atau BAB XI"
                   required
                 />
               </div>
@@ -535,7 +627,14 @@
           </form>
         </div>
 
+        <!-- TAB 3: KELOLA URUTAN & HAPUS BAB PER JUDUL CERITA -->
         <div id="tab-manage" class="admin-tab-panel hidden">
+          <div class="field-group" style="margin-bottom: 0.9rem">
+            <label for="manage-series-filter"
+              >Lihat Daftar Bab dari Judul:</label
+            >
+            <select id="manage-series-filter"></select>
+          </div>
           <div id="admin-chapters-manage" class="admin-manage-list"></div>
         </div>
 
@@ -644,5 +743,10 @@
     <script src="https://unpkg.com/rough-notation/lib/rough-notation.iife.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
     <script src="script.js"></script>
+    
+    <link rel="stylesheet" href="/cinema-addon.css" />
+  <script src="/cinema-addon.js" defer></script>
+</body>
+
   </body>
 </html>

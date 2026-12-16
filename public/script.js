@@ -462,10 +462,12 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAtmosphere();
 
   /* =========================================================
-     4. STATE, KENYAMANAN BACA & GULIR OTOMATIS
+     4. STATE MULTI-JUDUL, KENYAMANAN BACA & GULIR OTOMATIS
      ========================================================= */
   let state = {
-    chapters: [],
+    series: [],
+    currentSeriesIndex:
+      Number(localStorage.getItem("adib_last_series_idx")) || 0,
     currentIndex: Number(localStorage.getItem("adib_last_chapter_idx")) || 0,
     readEpisodes: JSON.parse(
       localStorage.getItem("adib_read_episodes") || "[]",
@@ -479,6 +481,19 @@ document.addEventListener("DOMContentLoaded", () => {
     verifiedPin: "",
     autoScrollSpeed: 0,
   };
+
+  function getActiveSeries() {
+    if (!state.series.length) return null;
+    if (state.currentSeriesIndex >= state.series.length) {
+      state.currentSeriesIndex = 0;
+    }
+    return state.series[state.currentSeriesIndex];
+  }
+
+  function getActiveChapters() {
+    const s = getActiveSeries();
+    return s && Array.isArray(s.chapters) ? s.chapters : [];
+  }
 
   function formatChapterLabel(rawLabel) {
     const str = String(rawLabel || "").trim();
@@ -653,11 +668,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* =========================================================
-     7. RENDER BAB CERITA, ILUSTRASI & CATATAN PEMBACA
+     7. RENDER RAK JUDUL CERITA, BAB & CATATAN PEMBACA
      ========================================================= */
   const chapterStage = document.getElementById("chapter-stage");
   const chapterCountBadge = document.getElementById("chapter-count-badge");
+  const navSeriesTitle = document.getElementById("nav-series-title");
   const drawerChaptersList = document.getElementById("chapters-list-container");
+  const seriesSelectorList = document.getElementById("series-selector-list");
 
   function escapeHTML(str) {
     const div = document.createElement("div");
@@ -693,17 +710,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateDockControls() {
-    const ch = state.chapters[state.currentIndex];
-    if (!ch) return;
+    const chapters = getActiveChapters();
+    const ch = chapters[state.currentIndex];
 
     const prevBtn = document.getElementById("dock-prev-btn");
     const nextBtn = document.getElementById("dock-next-btn");
     const likeBtn = document.getElementById("dock-like-btn");
     const likeCount = document.getElementById("dock-like-count");
 
+    if (!ch) {
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      if (likeCount) likeCount.textContent = "0";
+      return;
+    }
+
     if (prevBtn) prevBtn.disabled = state.currentIndex <= 0;
-    if (nextBtn)
-      nextBtn.disabled = state.currentIndex >= state.chapters.length - 1;
+    if (nextBtn) nextBtn.disabled = state.currentIndex >= chapters.length - 1;
     if (likeCount) likeCount.textContent = ch.likes || 0;
     if (likeBtn) {
       likeBtn.classList.toggle("liked", state.likedEpisodes.includes(ch.id));
@@ -715,14 +738,16 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("dock-next-btn")?.addEventListener("click", () => {
-    if (state.currentIndex < state.chapters.length - 1)
+    const chapters = getActiveChapters();
+    if (state.currentIndex < chapters.length - 1)
       switchChapter(state.currentIndex + 1);
   });
 
   document
     .getElementById("dock-like-btn")
     ?.addEventListener("click", async () => {
-      const ch = state.chapters[state.currentIndex];
+      const chapters = getActiveChapters();
+      const ch = chapters[state.currentIndex];
       if (!ch || state.likedEpisodes.includes(ch.id)) return;
 
       state.likedEpisodes.push(ch.id);
@@ -741,7 +766,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         if (res.ok) {
           const data = await res.json();
-          state.chapters = data.chapters;
+          if (data.series) state.series = data.series;
           updateDockControls();
           renderDrawerList();
         }
@@ -750,12 +775,70 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
+  function renderSeriesSelector() {
+    const activeSeries = getActiveSeries();
+    if (navSeriesTitle && activeSeries) {
+      navSeriesTitle.textContent = activeSeries.titleId.toUpperCase();
+    }
+    if (!seriesSelectorList) return;
+
+    seriesSelectorList.innerHTML = state.series
+      .map((s, idx) => {
+        const active = idx === state.currentSeriesIndex;
+        const count = (s.chapters || []).length;
+        return `
+          <button type="button" class="series-pill-card ${active ? "active" : ""}" data-sidx="${idx}">
+            <div class="series-pill-top">
+              <span class="series-dot" style="background:${escapeHTML(s.accent || "#7aa2f7")}"></span>
+              <span class="series-pill-title">${escapeHTML(s.titleId)}</span>
+              <span class="series-pill-count">${count} Bab</span>
+            </div>
+            ${s.taglineId ? `<p class="series-pill-sub">${escapeHTML(s.taglineId)}</p>` : ""}
+          </button>
+        `;
+      })
+      .join("");
+
+    seriesSelectorList.querySelectorAll(".series-pill-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sIdx = Number(btn.dataset.sidx);
+        switchSeries(sIdx);
+      });
+    });
+  }
+
+  function switchSeries(seriesIdx) {
+    if (seriesIdx < 0 || seriesIdx >= state.series.length) return;
+    setAutoScroll(0);
+    state.currentSeriesIndex = seriesIdx;
+    state.currentIndex = 0;
+    state.activeCategoryFilter = "ALL";
+    localStorage.setItem("adib_last_series_idx", String(seriesIdx));
+    localStorage.setItem("adib_last_chapter_idx", "0");
+
+    document
+      .querySelectorAll(".filter-pill")
+      .forEach((p) => p.classList.toggle("active", p.dataset.cat === "ALL"));
+
+    renderSeriesSelector();
+    renderDrawerList();
+    renderActiveChapter();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function renderDrawerList() {
-    if (chapterCountBadge)
-      chapterCountBadge.textContent = state.chapters.length;
+    const chapters = getActiveChapters();
+    if (chapterCountBadge) chapterCountBadge.textContent = chapters.length;
+    const drawerEpCount = document.getElementById("drawer-ep-count");
+    if (drawerEpCount) drawerEpCount.textContent = chapters.length;
     if (!drawerChaptersList) return;
 
-    const filtered = state.chapters
+    if (chapters.length === 0) {
+      drawerChaptersList.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;padding:0.5rem;">Judul cerita ini belum memiliki bab.</p>`;
+      return;
+    }
+
+    const filtered = chapters
       .map((ch, idx) => ({ ch, idx }))
       .filter(
         ({ ch }) =>
@@ -810,7 +893,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function switchChapter(index) {
-    if (index < 0 || index >= state.chapters.length) return;
+    const chapters = getActiveChapters();
+    if (index < 0 || index >= chapters.length) return;
     setAutoScroll(0);
     chapterStage.classList.add("switching");
 
@@ -870,9 +954,73 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderActiveChapter() {
-    if (state.currentIndex >= state.chapters.length) state.currentIndex = 0;
-    const ch = state.chapters[state.currentIndex];
-    if (!ch || !chapterStage) return;
+    const activeSeries = getActiveSeries();
+    const chapters = getActiveChapters();
+    if (!activeSeries || !chapterStage) return;
+
+    const seriesSwitcherBarHTML = `
+      <div class="stage-series-bar reveal-line">
+        <div class="stage-series-info">
+          <span class="stage-series-eyebrow">JUDUL CERITA AKTIF</span>
+          <strong>
+            <span class="lang-id">${escapeHTML(activeSeries.titleId)}</span>
+            <span class="lang-en">${escapeHTML(activeSeries.titleEn || activeSeries.titleId)}</span>
+          </strong>
+        </div>
+        <button type="button" id="stage-switch-series-btn" class="mini-outline-btn">
+          Pilih Judul Cerita (${state.series.length})
+        </button>
+      </div>
+    `;
+
+    // Jika judul cerita baru belum memiliki bab
+    if (chapters.length === 0) {
+      document.documentElement.style.setProperty("--bg-color", "#090d1a");
+      document.documentElement.style.setProperty(
+        "--accent-color",
+        activeSeries.accent || "#f9e2af",
+      );
+      updateVantaAtmosphere("#090d1a", activeSeries.accent || "#f9e2af");
+      updateDockControls();
+
+      chapterStage.innerHTML = `
+        <article class="container" style="padding-top:8.5rem;">
+          ${seriesSwitcherBarHTML}
+          <div class="chapter-end-banner reveal-line" style="margin-top:2rem;">
+            <p class="end-seal">JUDUL CERITA BARU &bull; MENANTI BAB PERTAMA</p>
+            <h2 class="end-title">${escapeHTML(activeSeries.titleId)}</h2>
+            <p style="color:var(--text-secondary);max-width:560px;margin:0 auto 1.6rem;">
+              ${escapeHTML(activeSeries.taglineId || "Belum ada bab yang diterbitkan di judul cerita ini.")}
+            </p>
+            <div class="end-actions">
+              <button type="button" id="empty-write-first-btn" class="next-chapter-btn">
+                + Tulis Bab I Sekarang (Meja Tulis)
+              </button>
+              <button type="button" id="empty-browse-btn" class="outline-pill-btn">
+                Buka Rak Judul Cerita
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+
+      document
+        .getElementById("stage-switch-series-btn")
+        ?.addEventListener("click", openDrawer);
+      document
+        .getElementById("empty-browse-btn")
+        ?.addEventListener("click", openDrawer);
+      document
+        .getElementById("empty-write-first-btn")
+        ?.addEventListener("click", () => {
+          openSecretAdmin();
+        });
+      observeReveals();
+      return;
+    }
+
+    if (state.currentIndex >= chapters.length) state.currentIndex = 0;
+    const ch = chapters[state.currentIndex];
 
     const displayLabel = formatChapterLabel(ch.label);
     markEpisodeAsRead(ch.id);
@@ -972,20 +1120,20 @@ document.addEventListener("DOMContentLoaded", () => {
     `
         : "";
 
-    const hasNext = state.currentIndex < state.chapters.length - 1;
-    const nextCh = hasNext ? state.chapters[state.currentIndex + 1] : null;
+    const hasNext = state.currentIndex < chapters.length - 1;
+    const nextCh = hasNext ? chapters[state.currentIndex + 1] : null;
     const nextDisplayLabel = nextCh ? formatChapterLabel(nextCh.label) : "";
 
     const endBannerHTML = `
       <div class="chapter-end-banner reveal-line">
-        <p class="end-seal">&mdash; AKHIR ${escapeHTML(displayLabel)} &bull; BERSAMBUNG KE LEMBAR BERIKUTNYA &mdash;</p>
+        <p class="end-seal">&mdash; AKHIR ${escapeHTML(displayLabel)} &bull; ${escapeHTML(activeSeries.titleId)} &mdash;</p>
         <h3 class="end-title">
           ${
             hasNext
               ? `<span class="lang-id">Bab ini telah selesai dibaca. Lanjut menyusuri ${escapeHTML(nextDisplayLabel)}?</span>
                  <span class="lang-en">This chapter has concluded. Continue to ${escapeHTML(nextDisplayLabel)}?</span>`
-              : `<span class="lang-id">Seluruh bab telah selesai dibaca. Terima kasih telah menemani perjalanan Adib.</span>
-                 <span class="lang-en">All chapters have been read. Thank you for walking alongside Adib.</span>`
+              : `<span class="lang-id">Seluruh bab di judul cerita ini telah selesai dibaca.</span>
+                 <span class="lang-en">All chapters in this story title have been read.</span>`
           }
         </h3>
         <div class="end-actions">
@@ -998,7 +1146,7 @@ document.addEventListener("DOMContentLoaded", () => {
                    &larr; Baca Ulang dari Bab Pertama
                  </button>`
           }
-          <button id="end-browse-btn" class="outline-pill-btn">Daftar Semua Bab (${state.chapters.length})</button>
+          <button id="end-browse-btn" class="outline-pill-btn">Rak Judul &amp; Daftar Bab (${chapters.length})</button>
         </div>
       </div>
     `;
@@ -1006,10 +1154,11 @@ document.addEventListener("DOMContentLoaded", () => {
     chapterStage.innerHTML = `
       <article class="container">
         <header class="story-hero">
+          ${seriesSwitcherBarHTML}
           <div class="hero-top-flex">
             <div>
               <div class="eyebrow-row reveal-line">
-                <p class="eyebrow">${escapeHTML(displayLabel)} &bull; SENANDIKA ADIB</p>
+                <p class="eyebrow">${escapeHTML(displayLabel)} &bull; ${escapeHTML(activeSeries.titleId)}</p>
                 <span class="category-badge">${escapeHTML(ch.category || "Cerita")}</span>
                 <span class="read-time-pill">~${readMinutes} Menit Baca</span>
               </div>
@@ -1088,6 +1237,10 @@ document.addEventListener("DOMContentLoaded", () => {
         </section>
       </article>
     `;
+
+    document
+      .getElementById("stage-switch-series-btn")
+      ?.addEventListener("click", openDrawer);
 
     mountLottieAnimations();
     bindStageInteractions();
@@ -1179,7 +1332,8 @@ document.addEventListener("DOMContentLoaded", () => {
       .getElementById("end-browse-btn")
       ?.addEventListener("click", openDrawer);
 
-    const ch = state.chapters[state.currentIndex];
+    const chapters = getActiveChapters();
+    const ch = chapters[state.currentIndex];
     document
       .getElementById("ep-comment-form")
       ?.addEventListener("submit", async (e) => {
@@ -1199,13 +1353,12 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         if (res.ok) {
           const data = await res.json();
-          state.chapters = data.chapters;
+          if (data.series) state.series = data.series;
           document.getElementById("ep-comment-msg").value = "";
+          const updatedCh = getActiveChapters()[state.currentIndex];
           const listEl = document.getElementById("ep-comments-list");
-          if (listEl)
-            listEl.innerHTML = buildEpisodeCommentsHTML(
-              state.chapters[state.currentIndex],
-            );
+          if (listEl && updatedCh)
+            listEl.innerHTML = buildEpisodeCommentsHTML(updatedCh);
           bindCommentLikeButtons();
           renderDrawerList();
         }
@@ -1215,7 +1368,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function bindCommentLikeButtons() {
-    const ch = state.chapters[state.currentIndex];
+    const ch = getActiveChapters()[state.currentIndex];
     if (!ch) return;
     document.querySelectorAll(".comment-like-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -1228,12 +1381,11 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         if (res.ok) {
           const data = await res.json();
-          state.chapters = data.chapters;
+          if (data.series) state.series = data.series;
+          const updatedCh = getActiveChapters()[state.currentIndex];
           const listEl = document.getElementById("ep-comments-list");
-          if (listEl)
-            listEl.innerHTML = buildEpisodeCommentsHTML(
-              state.chapters[state.currentIndex],
-            );
+          if (listEl && updatedCh)
+            listEl.innerHTML = buildEpisodeCommentsHTML(updatedCh);
           bindCommentLikeButtons();
         }
       });
@@ -1241,7 +1393,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================================
-     8. DRAWER BAB/SAHABAT & MEJA TULIS ADMIN
+     8. DRAWER RAK JUDUL & MEJA TULIS ADMIN (MULTI-JUDUL)
      ========================================================= */
   const drawer = document.getElementById("chapter-drawer");
   const drawerBackdrop = document.getElementById("drawer-backdrop");
@@ -1249,6 +1401,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const writerBackdrop = document.getElementById("writer-backdrop");
 
   function openDrawer() {
+    renderSeriesSelector();
+    renderDrawerList();
     drawer.classList.add("open");
     drawerBackdrop.classList.add("open");
   }
@@ -1271,8 +1425,43 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  function syncAdminSeriesDropdowns() {
+    const activeSeries = getActiveSeries();
+    const compSelect = document.getElementById("comp-series-id");
+    const manageSelect = document.getElementById("manage-series-filter");
+
+    const optionsHTML = state.series
+      .map(
+        (s) =>
+          `<option value="${escapeHTML(s.id)}">${escapeHTML(s.titleId)} (${(s.chapters || []).length} Bab)</option>`,
+      )
+      .join("");
+
+    if (compSelect) {
+      const prev = compSelect.value;
+      compSelect.innerHTML = optionsHTML;
+      if (state.series.some((s) => s.id === prev)) {
+        compSelect.value = prev;
+      } else if (activeSeries) {
+        compSelect.value = activeSeries.id;
+      }
+    }
+
+    if (manageSelect) {
+      const prev = manageSelect.value;
+      manageSelect.innerHTML = optionsHTML;
+      if (state.series.some((s) => s.id === prev)) {
+        manageSelect.value = prev;
+      } else if (activeSeries) {
+        manageSelect.value = activeSeries.id;
+      }
+    }
+  }
+
   function openSecretAdmin() {
     closeDrawer();
+    syncAdminSeriesDropdowns();
+    renderAdminSeriesList();
     renderAdminManageList();
     renderAdminWhispersList();
     writerModal.classList.add("open");
@@ -1365,7 +1554,9 @@ document.addEventListener("DOMContentLoaded", () => {
       pinError.textContent = "";
       pinGate.classList.add("hidden");
       adminWorkspace.classList.remove("hidden");
+      syncAdminSeriesDropdowns();
       resetComposerForm();
+      renderAdminSeriesList();
       renderAdminManageList();
       renderAdminWhispersList();
     } catch {
@@ -1374,11 +1565,218 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  /* --- KELOLA JUDUL CERITA (SERI) --- */
+  function resetSeriesForm() {
+    document.getElementById("series-composer-form")?.reset();
+    document.getElementById("editing-series-id").value = "";
+    document.getElementById("series-edit-banner")?.classList.add("hidden");
+    document.getElementById("submit-series-btn").textContent =
+      "+ Buat Judul Cerita Baru";
+  }
+
+  document
+    .getElementById("cancel-series-edit-btn")
+    ?.addEventListener("click", resetSeriesForm);
+
+  function renderAdminSeriesList() {
+    const countSpan = document.getElementById("admin-series-count");
+    if (countSpan) countSpan.textContent = state.series.length;
+
+    const listEl = document.getElementById("admin-series-manage");
+    if (!listEl) return;
+
+    listEl.innerHTML = state.series
+      .map(
+        (s, idx) => `
+        <div class="admin-manage-row">
+          <div>
+            <span class="series-dot" style="display:inline-block;margin-right:6px;background:${escapeHTML(s.accent || "#7aa2f7")}"></span>
+            <strong>${escapeHTML(s.titleId)}</strong>
+            <span style="color:var(--text-secondary);font-size:0.78rem;"> (${(s.chapters || []).length} Bab)</span>
+            ${s.taglineId ? `<div style="color:var(--text-secondary);font-size:0.76rem;margin-top:2px;">${escapeHTML(s.taglineId)}</div>` : ""}
+          </div>
+          <div class="admin-row-actions">
+            <button type="button" class="mini-outline-btn write-in-series-btn" data-sid="${escapeHTML(s.id)}">+ Tulis Bab</button>
+            <button type="button" class="mini-outline-btn edit-series-btn" data-sid="${escapeHTML(s.id)}">Edit</button>
+            ${state.series.length > 1 ? `<button type="button" class="delete-ch-btn del-series-btn" data-sid="${escapeHTML(s.id)}" data-idx="${idx}">Hapus</button>` : ""}
+          </div>
+        </div>
+      `,
+      )
+      .join("");
+
+    listEl.querySelectorAll(".write-in-series-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        syncAdminSeriesDropdowns();
+        const compSelect = document.getElementById("comp-series-id");
+        if (compSelect) compSelect.value = btn.dataset.sid;
+        resetComposerForm();
+        if (compSelect) compSelect.value = btn.dataset.sid;
+        updateNextBabLabelSuggestion();
+        document
+          .querySelector('.admin-tab-btn[data-tab="tab-editor"]')
+          ?.click();
+      });
+    });
+
+    listEl.querySelectorAll(".edit-series-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const s = state.series.find((item) => item.id === btn.dataset.sid);
+        if (!s) return;
+        document.getElementById("editing-series-id").value = s.id;
+        document.getElementById("series-title-id").value = s.titleId;
+        document.getElementById("series-title-en").value = s.titleEn || "";
+        document.getElementById("series-tagline-id").value = s.taglineId || "";
+        document.getElementById("series-accent").value = s.accent || "#7aa2f7";
+        document
+          .getElementById("series-edit-banner")
+          ?.classList.remove("hidden");
+        document.getElementById("submit-series-btn").textContent =
+          "Simpan Perubahan Judul";
+      });
+    });
+
+    listEl.querySelectorAll(".del-series-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const res = await fetch(
+          `/api/series/${encodeURIComponent(btn.dataset.sid)}`,
+          {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: state.verifiedPin }),
+          },
+        );
+        if (res.ok) {
+          const data = await res.json();
+          state.series = data.series;
+          if (state.currentSeriesIndex >= state.series.length) {
+            state.currentSeriesIndex = 0;
+            state.currentIndex = 0;
+          }
+          syncAdminSeriesDropdowns();
+          renderAdminSeriesList();
+          renderAdminManageList();
+          renderSeriesSelector();
+          renderDrawerList();
+          renderActiveChapter();
+        }
+      });
+    });
+  }
+
+  document
+    .getElementById("series-composer-form")
+    ?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editingSeriesId = document
+        .getElementById("editing-series-id")
+        .value.trim();
+      const statusEl = document.getElementById("series-status");
+      const submitBtn = document.getElementById("submit-series-btn");
+
+      const payload = {
+        pin: state.verifiedPin,
+        titleId: document.getElementById("series-title-id").value.trim(),
+        titleEn: document.getElementById("series-title-en").value.trim(),
+        taglineId: document.getElementById("series-tagline-id").value.trim(),
+        taglineEn: document.getElementById("series-tagline-id").value.trim(),
+        accent: document.getElementById("series-accent").value,
+      };
+
+      const url = editingSeriesId
+        ? `/api/series/${encodeURIComponent(editingSeriesId)}`
+        : "/api/series";
+      const method = editingSeriesId ? "PUT" : "POST";
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (statusEl) statusEl.textContent = "Menyimpan judul cerita...";
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          if (statusEl) {
+            statusEl.textContent =
+              data.error || "Gagal menyimpan judul cerita.";
+          }
+          return;
+        }
+
+        state.series = data.series;
+        const newIdx = editingSeriesId
+          ? state.series.findIndex((s) => s.id === editingSeriesId)
+          : state.series.length - 1;
+
+        resetSeriesForm();
+        syncAdminSeriesDropdowns();
+        renderAdminSeriesList();
+        renderAdminManageList();
+
+        if (!editingSeriesId && newIdx >= 0) {
+          switchSeries(newIdx);
+          const compSelect = document.getElementById("comp-series-id");
+          if (compSelect) compSelect.value = state.series[newIdx].id;
+          updateNextBabLabelSuggestion();
+          if (statusEl) {
+            statusEl.textContent =
+              "Judul cerita baru dibuat! Silakan lanjut tulis Bab I.";
+            setTimeout(() => (statusEl.textContent = ""), 4000);
+          }
+          document
+            .querySelector('.admin-tab-btn[data-tab="tab-editor"]')
+            ?.click();
+        } else {
+          renderSeriesSelector();
+          renderActiveChapter();
+          if (statusEl) {
+            statusEl.textContent = "Perubahan judul cerita disimpan!";
+            setTimeout(() => (statusEl.textContent = ""), 3500);
+          }
+        }
+      } catch {
+        if (statusEl) {
+          statusEl.textContent =
+            "Koneksi ke server terputus. Coba muat ulang halaman.";
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+  /* --- KELOLA & TULIS BAB PER JUDUL --- */
+  function updateNextBabLabelSuggestion() {
+    const compSelect = document.getElementById("comp-series-id");
+    const targetSeries =
+      state.series.find((s) => s.id === compSelect?.value) || getActiveSeries();
+    const nextNum = (targetSeries?.chapters?.length || 0) + 1;
+    const labelInput = document.getElementById("comp-label");
+    if (labelInput && !document.getElementById("editing-chapter-id").value) {
+      labelInput.value = `BAB ${nextNum}`;
+    }
+  }
+
+  document
+    .getElementById("comp-series-id")
+    ?.addEventListener("change", updateNextBabLabelSuggestion);
+
   function resetComposerForm() {
+    const currentSeriesId =
+      document.getElementById("comp-series-id")?.value ||
+      getActiveSeries()?.id ||
+      "";
     document.getElementById("chapter-composer-form")?.reset();
     document.getElementById("editing-chapter-id").value = "";
-    const nextNum = state.chapters.length + 1;
-    document.getElementById("comp-label").value = `BAB ${nextNum}`;
+    syncAdminSeriesDropdowns();
+    if (currentSeriesId && document.getElementById("comp-series-id")) {
+      document.getElementById("comp-series-id").value = currentSeriesId;
+    }
+    updateNextBabLabelSuggestion();
     document.getElementById("edit-mode-banner")?.classList.add("hidden");
     document.getElementById("submit-chapter-btn").textContent =
       "Terbitkan Bab Baru";
@@ -1388,7 +1786,11 @@ document.addEventListener("DOMContentLoaded", () => {
     .getElementById("cancel-edit-btn")
     ?.addEventListener("click", resetComposerForm);
 
-  function loadChapterIntoEditor(ch) {
+  function loadChapterIntoEditor(ch, seriesId) {
+    syncAdminSeriesDropdowns();
+    if (seriesId && document.getElementById("comp-series-id")) {
+      document.getElementById("comp-series-id").value = seriesId;
+    }
     document.getElementById("editing-chapter-id").value = ch.id;
     document.getElementById("comp-label").value = formatChapterLabel(ch.label);
     document.getElementById("comp-category").value =
@@ -1418,14 +1820,33 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector('.admin-tab-btn[data-tab="tab-editor"]')?.click();
   }
 
+  document
+    .getElementById("manage-series-filter")
+    ?.addEventListener("change", renderAdminManageList);
+
   function renderAdminManageList() {
+    const totalChapters = state.series.reduce(
+      (acc, s) => acc + (s.chapters?.length || 0),
+      0,
+    );
     const countSpan = document.getElementById("admin-ch-count");
-    if (countSpan) countSpan.textContent = state.chapters.length;
+    if (countSpan) countSpan.textContent = totalChapters;
+
+    const manageSelect = document.getElementById("manage-series-filter");
+    const targetSeries =
+      state.series.find((s) => s.id === manageSelect?.value) ||
+      getActiveSeries();
 
     const listEl = document.getElementById("admin-chapters-manage");
-    if (!listEl) return;
+    if (!listEl || !targetSeries) return;
 
-    listEl.innerHTML = state.chapters
+    const list = targetSeries.chapters || [];
+    if (list.length === 0) {
+      listEl.innerHTML = `<p style="color:var(--text-secondary);font-size:0.85rem;">Belum ada bab di judul "${escapeHTML(targetSeries.titleId)}".</p>`;
+      return;
+    }
+
+    listEl.innerHTML = list
       .map(
         (ch, idx) => `
         <div class="admin-manage-row">
@@ -1434,7 +1855,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <div class="admin-row-actions">
             ${idx > 0 ? `<button type="button" class="mini-outline-btn move-ch-btn" data-id="${escapeHTML(ch.id)}" data-dir="up" title="Geser Naik">&uarr;</button>` : ""}
-            ${idx < state.chapters.length - 1 ? `<button type="button" class="mini-outline-btn move-ch-btn" data-id="${escapeHTML(ch.id)}" data-dir="down" title="Geser Turun">&darr;</button>` : ""}
+            ${idx < list.length - 1 ? `<button type="button" class="mini-outline-btn move-ch-btn" data-id="${escapeHTML(ch.id)}" data-dir="down" title="Geser Turun">&darr;</button>` : ""}
             <button type="button" class="mini-outline-btn edit-ch-btn" data-id="${escapeHTML(ch.id)}">Edit</button>
             <button type="button" class="delete-ch-btn" data-id="${escapeHTML(ch.id)}">Hapus</button>
           </div>
@@ -1445,8 +1866,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     listEl.querySelectorAll(".edit-ch-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const ch = state.chapters.find((c) => c.id === btn.dataset.id);
-        if (ch) loadChapterIntoEditor(ch);
+        const ch = list.find((c) => c.id === btn.dataset.id);
+        if (ch) loadChapterIntoEditor(ch, targetSeries.id);
       });
     });
 
@@ -1463,7 +1884,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         if (res.ok) {
           const data = await res.json();
-          state.chapters = data.chapters;
+          if (data.series) state.series = data.series;
           renderAdminManageList();
           renderDrawerList();
           renderActiveChapter();
@@ -1473,7 +1894,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     listEl.querySelectorAll(".delete-ch-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (state.chapters.length <= 1) return;
         const res = await fetch(
           `/api/chapters/${encodeURIComponent(btn.dataset.id)}`,
           {
@@ -1484,8 +1904,10 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         if (res.ok) {
           const data = await res.json();
-          state.chapters = data.chapters;
+          if (data.series) state.series = data.series;
+          renderAdminSeriesList();
           renderAdminManageList();
+          renderSeriesSelector();
           renderDrawerList();
           renderActiveChapter();
         }
@@ -1561,10 +1983,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const editingId = document
       .getElementById("editing-chapter-id")
       .value.trim();
+    const selectedSeriesId = document.getElementById("comp-series-id").value;
     const [bg, accent] = document.getElementById("comp-mood").value.split("|");
 
     const payload = {
       pin: state.verifiedPin,
+      seriesId: selectedSeriesId,
       label: document.getElementById("comp-label").value.trim(),
       category: document.getElementById("comp-category").value,
       sceneArt: document.getElementById("comp-scene-art").value,
@@ -1611,12 +2035,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (res.ok) {
       const data = await res.json();
-      state.chapters = data.chapters;
+      if (data.series) state.series = data.series;
+
+      const sIdx = state.series.findIndex((s) => s.id === selectedSeriesId);
+      if (sIdx !== -1) {
+        state.currentSeriesIndex = sIdx;
+        localStorage.setItem("adib_last_series_idx", String(sIdx));
+      }
+
+      const targetChapters = getActiveChapters();
       const targetIndex = editingId
-        ? state.chapters.findIndex((c) => c.id === editingId)
-        : state.chapters.length - 1;
+        ? targetChapters.findIndex((c) => c.id === editingId)
+        : targetChapters.length - 1;
+
       resetComposerForm();
       closeWriterModal();
+      renderSeriesSelector();
       switchChapter(Math.max(0, targetIndex));
     }
   });
@@ -1657,9 +2091,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const res = await fetch("/api/anthology");
       if (!res.ok) throw new Error("Server error");
       const data = await res.json();
-      state.chapters = data.chapters || [];
+      state.series = data.series || [];
+      if (state.currentSeriesIndex >= state.series.length) {
+        state.currentSeriesIndex = 0;
+      }
       updateLanternUI(data.lanternCount || 64);
       renderWhispers(data.whispers || []);
+      renderSeriesSelector();
       renderDrawerList();
       renderActiveChapter();
     } catch {
@@ -1711,13 +2149,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
   /* =========================================================
-     10. PEMUTAR BGM: LANA DEL REY & ABOUT YOU - THE 1975
+     10. PEMUTAR BGM: LANA DEL REY & you! - LANY
      ========================================================= */
   const BGM_TRACKS = [
     {
       label: "Lana Del Rey",
       src: "/audio/lana-del-rey.mp3",
-      // Nuansa akor dream-pop melankolis (Fmaj7 - Am - Dm - Bbmaj7) jika MP3 belum tersedia
       chords: [
         [174.61, 220.0, 261.63, 329.63],
         [110.0, 220.0, 261.63, 329.63],
@@ -1729,7 +2166,6 @@ document.addEventListener("DOMContentLoaded", () => {
     {
       label: "you! - LANY",
       src: "/audio/you-lany.mp3",
-      // Nuansa synth-pop hangat khas LANY (G - D - Em - C) jika MP3 belum tersedia
       chords: [
         [196.0, 246.94, 293.66, 392.0],
         [146.83, 220.0, 293.66, 369.99],
@@ -1840,7 +2276,6 @@ document.addEventListener("DOMContentLoaded", () => {
         stopSynthFallback();
         return;
       } catch {
-        // Jika file MP3 belum diletakkan di public/audio/, otomatis pakai aransemen synth
         useSynthFallback = true;
       }
     }
