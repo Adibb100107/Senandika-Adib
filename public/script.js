@@ -2310,414 +2310,466 @@ document.addEventListener("DOMContentLoaded", () => {
       playCurrentBgm();
     }
   });
+    // PULLUP-SANCTUARY-JS-START
+  function initPullupSanctuary() {
+    const dock = document.getElementById("adib-pullup-dock");
+    const pill = document.getElementById("adib-pullup-pill");
+    const toggleBtn = document.getElementById("adib-pullup-toggle");
+    const pillTitle = document.getElementById("pullup-pill-title");
+    const pillPreview = document.getElementById("pullup-pill-preview");
+    const badgeEl = document.getElementById("bgm-lyric-badge");
+    const timeEl = document.getElementById("bgm-lyric-time");
+    const lineEl = document.getElementById("bgm-lyric-line");
+    const meaningEl = document.getElementById("bgm-lyric-meaning");
+    const progressWrap = document.getElementById("bgm-lyric-progress");
+    const fillEl = document.getElementById("bgm-lyric-progress-fill");
+    const minusBtn = document.getElementById("bgm-offset-minus");
+    const plusBtn = document.getElementById("bgm-offset-plus");
 
-    function initSanctuaryPlusSuite() {
-    const VAULT_KEY = "adib_series_vault_v1";
-    const LAST_SID_KEY = "adib_last_series_id";
-    const LAST_CID_KEY = "adib_last_chapter_id";
-    const BOOKMARKS_KEY = "adib_saved_bookmarks_v1";
+    if (!dock || !pill) return;
 
-    // A. Vault Anti-Hilang Saat Refresh (Kunci Judul Aktif + Cadangan Editan)
-    function saveSeriesVault() {
-      try {
-        if (Array.isArray(state.series) && state.series.length > 0) {
-          localStorage.setItem(VAULT_KEY, JSON.stringify(state.series));
-        }
-        const activeS = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
-        if (activeS?.id) {
-          localStorage.setItem(LAST_SID_KEY, activeS.id);
-          localStorage.setItem("adib_last_series_idx", String(state.currentSeriesIndex));
-          const activeC = activeS.chapters?.[state.currentIndex];
-          if (activeC?.id) {
-            localStorage.setItem(LAST_CID_KEY, activeC.id);
-            localStorage.setItem("adib_last_chapter_idx", String(state.currentIndex));
-          }
-        }
-      } catch {}
+    // 1. Buka / Tutup Pil Tarik-Ke-Atas (Klik Panah atau Usap Ke Atas)
+    function setExpanded(open) {
+      dock.classList.toggle("expanded", open);
+      pill.setAttribute("aria-expanded", String(open));
     }
 
-    // Rekam pilihan judul & bab setiap kali diklik agar tidak pernah reset saat refresh
-    document.addEventListener("click", (e) => {
-      const sBtn = e.target.closest(".series-pill-card");
-      if (sBtn) {
-        const idx = Number(sBtn.dataset.sidx);
-        const targetS = state.series[idx];
-        if (targetS?.id) {
-          localStorage.setItem(LAST_SID_KEY, targetS.id);
-          localStorage.setItem("adib_last_series_idx", String(idx));
-          if (targetS.chapters?.[0]?.id) {
-            localStorage.setItem(LAST_CID_KEY, targetS.chapters[0].id);
-          }
-        }
-      }
-      const cBtn = e.target.closest(".drawer-chapter-item");
-      if (cBtn) {
-        setTimeout(saveSeriesVault, 60);
-      }
+    pill.addEventListener("click", (e) => {
+      if (e.target.closest(".adib-pullup-sheet")) return;
+      setExpanded(!dock.classList.contains("expanded"));
+    });
+    toggleBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setExpanded(!dock.classList.contains("expanded"));
     });
 
-    // Simpan otomatis setiap kali admin membuat/mengubah judul atau bab
-    ["series-composer-form", "chapter-composer-form"].forEach((formId) => {
-      document.getElementById(formId)?.addEventListener("submit", () => {
-        setTimeout(() => {
-          saveSeriesVault();
-          if (Array.isArray(state.series) && state.series.length > 0) {
-            fetch("/api/sync-snapshot", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ series: state.series }),
-            }).catch(() => {});
-          }
-        }, 700);
-      });
-    });
+    let touchStartY = 0;
+    pill.addEventListener("touchstart", (e) => {
+      touchStartY = e.touches[0]?.clientY || 0;
+    }, { passive: true });
+    pill.addEventListener("touchend", (e) => {
+      const endY = e.changedTouches[0]?.clientY || 0;
+      if (touchStartY - endY > 22) setExpanded(true);
+      else if (endY - touchStartY > 22) setExpanded(false);
+    }, { passive: true });
 
-    // Pulihkan judul & bab terakhir + gabungkan cadangan editan setelah initAnthology selesai
-    async function restoreVaultAfterLoad() {
-      let tries = 0;
-      while ((!Array.isArray(state.series) || state.series.length === 0) && tries < 30) {
-        await new Promise((r) => setTimeout(r, 120));
-        tries++;
-      }
-      if (!Array.isArray(state.series) || state.series.length === 0) return;
+    // 2. Sinkronisasi Lirik & Arti Lagu Terkunci ke Detik Audio Asli
+    let lastCueIdx = -1;
+    let syncOffset = Number(localStorage.getItem("adib_lyric_offset") || "0");
 
-      try {
-        const rawVault = localStorage.getItem(VAULT_KEY);
-        if (rawVault) {
-          const vaulted = JSON.parse(rawVault);
-          if (Array.isArray(vaulted) && vaulted.length > 0) {
-            const byId = new Map(state.series.map((s) => [s.id, s]));
-            let needsServerSync = false;
-            for (const vs of vaulted) {
-              const cur = byId.get(vs.id);
-              if (!cur || JSON.stringify(cur) !== JSON.stringify(vs)) {
-                byId.set(vs.id, vs);
-                needsServerSync = true;
-              }
-            }
-            state.series = Array.from(byId.values());
-            if (needsServerSync) {
-              fetch("/api/sync-snapshot", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ series: state.series }),
-              }).catch(() => {});
-            }
-          }
-        }
-      } catch {}
-
-      const savedSid = localStorage.getItem(LAST_SID_KEY);
-      const savedCid = localStorage.getItem(LAST_CID_KEY);
-      if (savedSid) {
-        const foundSIdx = state.series.findIndex((s) => s.id === savedSid);
-        if (foundSIdx >= 0) {
-          state.currentSeriesIndex = foundSIdx;
-          localStorage.setItem("adib_last_series_idx", String(foundSIdx));
-          const chs = state.series[foundSIdx].chapters || [];
-          if (savedCid) {
-            const foundCIdx = chs.findIndex((c) => c.id === savedCid);
-            if (foundCIdx >= 0) {
-              state.currentIndex = foundCIdx;
-              localStorage.setItem("adib_last_chapter_idx", String(foundCIdx));
-            }
-          }
-        }
-      }
-
-      if (typeof renderSeriesSelector === "function") renderSeriesSelector();
-      if (typeof renderDrawerList === "function") renderDrawerList();
-      if (typeof renderActiveChapter === "function") renderActiveChapter();
-      saveSeriesVault();
-      refreshBookmarkUI();
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
-    restoreVaultAfterLoad();
 
-    // Tambah tombol Ekspor / Impor Cadangan JSON di Studio Admin
-    const tabSeries = document.getElementById("tab-series");
-    if (tabSeries && !document.getElementById("sp-vault-bar")) {
-      const bar = document.createElement("div");
-      bar.id = "sp-vault-bar";
-      bar.className = "sp-vault-bar";
-      bar.innerHTML = `
-        <button type="button" id="sp-export-json-btn" class="sp-chip-btn">&#11015; Unduh Cadangan (.json)</button>
-        <label class="sp-chip-btn" style="cursor:pointer;">
-          &#11014; Pulihkan Cadangan (.json)
-          <input type="file" id="sp-import-json-input" accept=".json" hidden />
-        </label>
-      `;
-      tabSeries.appendChild(bar);
+    function updateSyncUI() {
+      const track = BGM_TRACKS[currentTrackIdx];
+      if (!track) return;
+      if (pillTitle) pillTitle.textContent = track.label;
 
-      document.getElementById("sp-export-json-btn")?.addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), series: state.series }, null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `cadangan-senandika-adib-${Date.now()}.json`;
-        a.click();
+      const cur = htmlAudio?.currentTime || 0;
+      const dur = htmlAudio?.duration || 0;
+      if (timeEl) {
+        const offStr = syncOffset !== 0 ? ` (${syncOffset > 0 ? "+" : ""}${syncOffset.toFixed(1)}s)` : "";
+        timeEl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}${offStr}`;
+      }
+      if (fillEl && dur > 0) {
+        fillEl.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+      }
+
+      const effectiveTime = Math.max(0, cur - syncOffset);
+      const cues = track.cues || [];
+      let activeIdx = 0;
+      for (let i = 0; i < cues.length; i++) {
+        if (effectiveTime >= cues[i].t) activeIdx = i;
+        else break;
+      }
+      if (activeIdx !== lastCueIdx && cues[activeIdx]) {
+        lastCueIdx = activeIdx;
+        if (badgeEl) badgeEl.textContent = cues[activeIdx].badge || "? LIRIK";
+        if (lineEl) lineEl.textContent = cues[activeIdx].lyric;
+        if (meaningEl) meaningEl.textContent = cues[activeIdx].meaning;
+        if (pillPreview) {
+          pillPreview.textContent = isPlaying
+            ? cues[activeIdx].meaning
+            : "Ketuk lagu di bawah atau tarik panah ke atas...";
+        }
+      } else if (!isPlaying && pillPreview) {
+        pillPreview.textContent = "Ketuk lagu di bawah atau tarik panah ke atas...";
+      }
+    }
+
+    updateSyncUI();
+    function tickSync() {
+      if (isPlaying) {
+        updateSyncUI();
+        requestAnimationFrame(tickSync);
+      }
+    }
+    htmlAudio?.addEventListener("play", () => {
+      lastCueIdx = -1;
+      updateSyncUI();
+      requestAnimationFrame(tickSync);
+    });
+    htmlAudio?.addEventListener("pause", updateSyncUI);
+    htmlAudio?.addEventListener("timeupdate", updateSyncUI);
+    htmlAudio?.addEventListener("loadedmetadata", updateSyncUI);
+    bgmSwitchBtn?.addEventListener("click", () => {
+      lastCueIdx = -1;
+      setTimeout(updateSyncUI, 50);
+    });
+    soundToggle?.addEventListener("click", () => {
+      setTimeout(updateSyncUI, 50);
+    });
+
+    progressWrap?.addEventListener("click", (e) => {
+      if (!htmlAudio || !Number.isFinite(htmlAudio.duration) || htmlAudio.duration <= 0) return;
+      const rect = progressWrap.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      htmlAudio.currentTime = ratio * htmlAudio.duration;
+      lastCueIdx = -1;
+      updateSyncUI();
+    });
+
+    minusBtn?.addEventListener("click", () => {
+      syncOffset = Math.round((syncOffset - 0.5) * 10) / 10;
+      localStorage.setItem("adib_lyric_offset", String(syncOffset));
+      lastCueIdx = -1;
+      updateSyncUI();
+    });
+    plusBtn?.addEventListener("click", () => {
+      syncOffset = Math.round((syncOffset + 0.5) * 10) / 10;
+      localStorage.setItem("adib_lyric_offset", String(syncOffset));
+      lastCueIdx = -1;
+      updateSyncUI();
+    });
+
+    // 3. Spectrum Visualizer 18 Bar
+    const specWrap = document.getElementById("luxury-spectrum-wrap");
+    const specBars = [];
+    if (specWrap && specWrap.children.length === 0) {
+      for (let i = 0; i < 18; i++) {
+        const b = document.createElement("span");
+        b.className = "luxury-spectrum-bar";
+        specWrap.appendChild(b);
+        specBars.push(b);
+      }
+    }
+    let phase = 0;
+    function animSpec() {
+      phase += 0.14;
+      specBars.forEach((bar, idx) => {
+        if (isPlaying) {
+          const w = Math.sin(phase + idx * 0.55) * 0.5 + 0.5;
+          bar.style.height = `${Math.round(3 + w * 10)}px`;
+        } else {
+          bar.style.height = "3px";
+        }
       });
+      requestAnimationFrame(animSpec);
+    }
+    requestAnimationFrame(animSpec);
 
-      document.getElementById("sp-import-json-input")?.addEventListener("change", async (ev) => {
-        const file = ev.target.files?.[0];
-        if (!file) return;
-        try {
-          const parsed = JSON.parse(await file.text());
-          const imported = Array.isArray(parsed) ? parsed : parsed.series;
-          if (!Array.isArray(imported) || imported.length === 0) return;
-          state.series = imported;
-          saveSeriesVault();
-          await fetch("/api/sync-snapshot", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ series: state.series }),
+    // 4. Cuaca Latar (Bawaan / Hujan Malam / Hujan Meteor)
+    const wCanvas = document.getElementById("luxury-weather-canvas");
+    const wBtn = document.getElementById("luxury-weather-btn");
+    const wIcon = document.getElementById("luxury-weather-icon");
+    const wLabel = document.getElementById("luxury-weather-label");
+    const wModes = [
+      { id: "none", icon: "?", label: "Suasana: Bawaan" },
+      { id: "rain", icon: "??", label: "Hujan Malam" },
+      { id: "meteor", icon: "??", label: "Hujan Meteor" },
+    ];
+    let wIdx = Number(localStorage.getItem("adib_weather_mode") || "0") % wModes.length;
+    let wParticles = [];
+    function resizeW() {
+      if (!wCanvas) return;
+      wCanvas.width = window.innerWidth;
+      wCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeW);
+    resizeW();
+    function applyW() {
+      if (wIcon) wIcon.textContent = wModes[wIdx].icon;
+      if (wLabel) wLabel.textContent = wModes[wIdx].label;
+      wParticles = [];
+      if (!wCanvas) return;
+      if (wModes[wIdx].id === "rain") {
+        for (let i = 0; i < 80; i++) wParticles.push({ x: Math.random() * wCanvas.width, y: Math.random() * wCanvas.height, len: 14 + Math.random() * 16, speed: 7 + Math.random() * 6 });
+      } else if (wModes[wIdx].id === "meteor") {
+        for (let i = 0; i < 6; i++) wParticles.push({ x: Math.random() * wCanvas.width * 1.2, y: -Math.random() * wCanvas.height, len: 80 + Math.random() * 90, speed: 6 + Math.random() * 4 });
+      }
+    }
+    applyW();
+    wBtn?.addEventListener("click", () => {
+      wIdx = (wIdx + 1) % wModes.length;
+      localStorage.setItem("adib_weather_mode", String(wIdx));
+      applyW();
+    });
+    function loopW() {
+      if (wCanvas) {
+        const ctx = wCanvas.getContext("2d");
+        ctx.clearRect(0, 0, wCanvas.width, wCanvas.height);
+        const m = wModes[wIdx].id;
+        if (m === "rain") {
+          ctx.strokeStyle = "rgba(180, 205, 255, 0.26)";
+          ctx.lineWidth = 1;
+          wParticles.forEach((p) => {
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y + p.len); ctx.stroke();
+            p.x -= 1.1; p.y += p.speed;
+            if (p.y > wCanvas.height) { p.y = -20; p.x = Math.random() * (wCanvas.width + 60); }
           });
-          if (typeof renderSeriesSelector === "function") renderSeriesSelector();
-          if (typeof renderDrawerList === "function") renderDrawerList();
-          if (typeof renderActiveChapter === "function") renderActiveChapter();
-          alert("Cadangan cerita berhasil dipulihkan!");
-        } catch {
-          alert("File cadangan tidak valid.");
+        } else if (m === "meteor") {
+          wParticles.forEach((p) => {
+            const g = ctx.createLinearGradient(p.x, p.y, p.x + p.len, p.y - p.len * 0.6);
+            g.addColorStop(0, "rgba(249, 226, 175, 0.55)"); g.addColorStop(1, "rgba(249, 226, 175, 0)");
+            ctx.strokeStyle = g; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.len, p.y - p.len * 0.6); ctx.stroke();
+            p.x -= p.speed * 1.35; p.y += p.speed * 0.85;
+            if (p.y > wCanvas.height + 120 || p.x < -160) { p.x = Math.random() * wCanvas.width + 200; p.y = -60 - Math.random() * 200; }
+          });
         }
-      });
+      }
+      requestAnimationFrame(loopW);
+    }
+    requestAnimationFrame(loopW);
+
+    // 5. Suara Alam Ringkas (Mati -> Hujan -> Api -> Angin)
+    let ambCtx = null, ambNode = null, ambIdx = 0;
+    const ambModes = [
+      { id: "off", label: "Alam: Mati" },
+      { id: "rain", label: "Alam: Hujan" },
+      { id: "fire", label: "Alam: Api Unggun" },
+      { id: "wind", label: "Alam: Angin" },
+    ];
+    const ambBtn = document.getElementById("sp-ambient-cycle-btn");
+    const ambLbl = document.getElementById("sp-ambient-label");
+    ambBtn?.addEventListener("click", () => {
+      ambIdx = (ambIdx + 1) % ambModes.length;
+      const mode = ambModes[ambIdx];
+      if (ambLbl) ambLbl.textContent = mode.label;
+      ambBtn.classList.toggle("active", mode.id !== "off");
+      if (ambNode) { try { ambNode.stop(); ambNode.disconnect(); } catch {} ambNode = null; }
+      if (mode.id === "off") return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ambCtx) ambCtx = new AC();
+      if (ambCtx.state === "suspended") ambCtx.resume();
+      const buf = ambCtx.createBuffer(1, ambCtx.sampleRate * 2, ambCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < d.length; i++) {
+        const w = Math.random() * 2 - 1;
+        if (mode.id === "rain") d[i] = w * 0.25;
+        else if (mode.id === "wind") { last = (last + 0.02 * w) / 1.02; d[i] = last * 2.2; }
+        else { last = (last + 0.05 * w) / 1.05; d[i] = last * 1.4 + (Math.random() > 0.996 ? w * 0.6 : 0); }
+      }
+      const src = ambCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const flt = ambCtx.createBiquadFilter(); flt.type = mode.id === "rain" ? "bandpass" : "lowpass";
+      flt.frequency.value = mode.id === "rain" ? 1100 : mode.id === "wind" ? 340 : 620;
+      const gn = ambCtx.createGain(); gn.gain.value = 0.09;
+      src.connect(flt); flt.connect(gn); gn.connect(ambCtx.destination); src.start();
+      ambNode = src;
+    });
+
+    // 6. Kartu Kutipan HD, Pencarian (Ctrl+K), Penanda & Kunci Anti-Refresh
+    const qModal = document.getElementById("luxury-quote-modal");
+    const qCanvas = document.getElementById("luxury-quote-canvas");
+    const qInput = document.getElementById("luxury-quote-input");
+    const qThemeBtn = document.getElementById("luxury-quote-theme-btn");
+    const qCopyBtn = document.getElementById("luxury-quote-copy-btn");
+    const selPop = document.getElementById("luxury-selection-pop");
+    const themes = [
+      { name: "Tengah Malam", bg1: "#090e1f", bg2: "#141d38", accent: "#f9e2af", text: "#f4f6ff" },
+      { name: "Senja Hangat", bg1: "#1c121d", bg2: "#2f1b2e", accent: "#f5c2e7", text: "#fff5f9" },
+      { name: "Kertas Klasik", bg1: "#f5efe4", bg2: "#e8decb", accent: "#7c5826", text: "#1e1b18" },
+    ];
+    let tIdx = 0;
+
+    function drawPoster() {
+      if (!qCanvas || !qInput) return;
+      const ctx = qCanvas.getContext("2d"), W = qCanvas.width, H = qCanvas.height, th = themes[tIdx];
+      const s = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[0];
+      const ch = s?.chapters?.[state.currentIndex] || s?.chapters?.[0];
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, th.bg1); g.addColorStop(1, th.bg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.32; ctx.lineWidth = 3;
+      ctx.strokeRect(64, 64, W - 128, H - 128); ctx.globalAlpha = 1;
+      ctx.fillStyle = th.accent; ctx.font = "600 26px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText((s?.titleId || "SENANDIKA ADIB").toUpperCase(), W / 2, 165);
+      ctx.fillStyle = th.text; ctx.globalAlpha = 0.65; ctx.font = "400 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(`${ch?.label || "BAB I"} — ${ch?.titleId || ""}`.slice(0, 48), W / 2, 208); ctx.globalAlpha = 1;
+      const raw = (qInput.value || ch?.quoteId || ch?.paragraphsId?.[0] || "Senandika Adib").replace(/^[“"]|[”"]$/g, "").trim();
+      const text = `“${raw}”`;
+      ctx.fillStyle = th.text; ctx.font = "italic 50px 'Cormorant Garamond', Georgia, serif";
+      const words = text.split(/\s+/), lines = []; let ln = "";
+      for (const w of words) {
+        const test = ln ? `${ln} ${w}` : w;
+        if (ctx.measureText(test).width > W - 210 && ln) { lines.push(ln); ln = w; } else ln = test;
+      }
+      if (ln) lines.push(ln);
+      const vis = lines.slice(0, 9), lh = 70, sy = H / 2 - ((vis.length - 1) * lh) / 2 + 20;
+      vis.forEach((l, i) => ctx.fillText(l, W / 2, sy + i * lh));
+      ctx.fillStyle = th.accent; ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Ditulis oleh Adib", W / 2, H - 155);
     }
 
-    // B. Pencarian Cepat Cerita & Kutipan (Ctrl + K)
-    const searchModal = document.getElementById("sp-search-modal");
-    const searchInput = document.getElementById("sp-search-input");
-    const searchResults = document.getElementById("sp-search-results");
+    function openQuote(txt) {
+      const s = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[0];
+      const ch = s?.chapters?.[state.currentIndex] || s?.chapters?.[0];
+      if (qInput) qInput.value = (txt || ch?.quoteId || ch?.paragraphsId?.[0] || "").replace(/^[“"]|[”"]$/g, "").trim().slice(0, 340);
+      qModal?.classList.remove("hidden");
+      drawPoster();
+    }
+    document.getElementById("luxury-quote-open-btn")?.addEventListener("click", () => openQuote());
+    document.getElementById("luxury-quote-close")?.addEventListener("click", () => qModal?.classList.add("hidden"));
+    qModal?.addEventListener("click", (e) => { if (e.target === qModal) qModal.classList.add("hidden"); });
+    qInput?.addEventListener("input", drawPoster);
+    qThemeBtn?.addEventListener("click", () => {
+      tIdx = (tIdx + 1) % themes.length;
+      qThemeBtn.textContent = `Tema: ${themes[tIdx].name}`;
+      drawPoster();
+    });
+    qCopyBtn?.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(`“${qInput.value.trim()}” — Senandika Adib`); qCopyBtn.textContent = "Tersalin!"; setTimeout(() => (qCopyBtn.textContent = "Salin Teks"), 1600); } catch {}
+    });
+    document.getElementById("luxury-quote-download-btn")?.addEventListener("click", () => {
+      if (!qCanvas) return;
+      const a = document.createElement("a"); a.download = `kutipan-senandika-adib-${Date.now()}.png`; a.href = qCanvas.toDataURL("image/png"); a.click();
+    });
+    document.addEventListener("mouseup", () => {
+      const sel = window.getSelection();
+      const txt = sel ? sel.toString().trim() : "";
+      if (txt.length >= 12 && txt.length <= 340 && selPop) {
+        const r = sel.getRangeAt(0).getBoundingClientRect();
+        selPop.style.left = `${Math.min(window.innerWidth - 110, Math.max(110, r.left + r.width / 2))}px`;
+        selPop.style.top = `${Math.max(60, r.top)}px`;
+        selPop.dataset.quote = txt;
+        selPop.classList.remove("hidden");
+      } else selPop?.classList.add("hidden");
+    });
+    selPop?.addEventListener("click", () => { const t = selPop.dataset.quote || ""; selPop.classList.add("hidden"); openQuote(t); });
 
-    function renderSearchHits(q) {
-      if (!searchResults) return;
+    // Pencarian (Ctrl + K)
+    const sModal = document.getElementById("sp-search-modal");
+    const sInput = document.getElementById("sp-search-input");
+    const sRes = document.getElementById("sp-search-results");
+    function renderHits(q) {
+      if (!sRes) return;
       const term = (q || "").trim().toLowerCase();
       const hits = [];
       (state.series || []).forEach((s, sIdx) => {
         (s.chapters || []).forEach((ch, cIdx) => {
           const hay = [s.titleId, ch.label, ch.titleId, ...(ch.paragraphsId || [])].join(" ").toLowerCase();
           if (!term || hay.includes(term)) {
-            const snippet = (ch.paragraphsId || []).find((p) => term && p.toLowerCase().includes(term)) || ch.paragraphsId?.[0] || "";
-            hits.push({ sIdx, cIdx, seriesTitle: s.titleId, chLabel: ch.label, chTitle: ch.titleId, snippet });
+            const snip = (ch.paragraphsId || []).find((p) => term && p.toLowerCase().includes(term)) || ch.paragraphsId?.[0] || "";
+            hits.push({ sIdx, cIdx, sTitle: s.titleId, cLabel: ch.label, cTitle: ch.titleId, snip });
           }
         });
       });
-
-      searchResults.innerHTML = hits.slice(0, 18).map((h) => `
+      sRes.innerHTML = hits.slice(0, 18).map((h) => `
         <button type="button" class="sp-search-hit" data-sidx="${h.sIdx}" data-cidx="${h.cIdx}">
-          <small>${escapeHTML(h.seriesTitle)} &bull; ${escapeHTML(h.chLabel)}</small>
-          <strong>${escapeHTML(h.chTitle)}</strong>
-          <p>${escapeHTML(h.snippet.slice(0, 120))}...</p>
+          <small>${escapeHTML(h.sTitle)} &bull; ${escapeHTML(h.cLabel)}</small>
+          <strong>${escapeHTML(h.cTitle)}</strong>
+          <p>${escapeHTML(h.snip.slice(0, 110))}...</p>
         </button>
-      `).join("") || `<p style="color:var(--text-secondary);font-size:0.8rem;padding:0.5rem;">Tidak ada hasil yang cocok.</p>`;
-
-      searchResults.querySelectorAll(".sp-search-hit").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const sIdx = Number(btn.dataset.sidx);
-          const cIdx = Number(btn.dataset.cidx);
-          searchModal?.classList.add("hidden");
-          if (typeof switchSeries === "function") switchSeries(sIdx);
-          setTimeout(() => {
-            if (typeof switchChapter === "function") switchChapter(cIdx);
-            saveSeriesVault();
-          }, 80);
-        });
-      });
+      `).join("");
+      sRes.querySelectorAll(".sp-search-hit").forEach((b) => b.addEventListener("click", () => {
+        sModal?.classList.add("hidden");
+        if (typeof switchSeries === "function") switchSeries(Number(b.dataset.sidx));
+        setTimeout(() => { if (typeof switchChapter === "function") switchChapter(Number(b.dataset.cidx)); }, 80);
+      }));
     }
-
-    function openSearch() {
-      searchModal?.classList.remove("hidden");
-      if (searchInput) {
-        searchInput.value = "";
-        renderSearchHits("");
-        setTimeout(() => searchInput.focus(), 40);
-      }
-    }
+    function openSearch() { sModal?.classList.remove("hidden"); if (sInput) { sInput.value = ""; renderHits(""); setTimeout(() => sInput.focus(), 40); } }
     document.getElementById("sp-search-btn")?.addEventListener("click", openSearch);
-    document.getElementById("sp-search-close")?.addEventListener("click", () => searchModal?.classList.add("hidden"));
-    searchModal?.addEventListener("click", (e) => { if (e.target === searchModal) searchModal.classList.add("hidden"); });
-    searchInput?.addEventListener("input", () => renderSearchHits(searchInput.value));
-    document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        openSearch();
-      } else if (e.key === "Escape") {
-        searchModal?.classList.add("hidden");
-      }
-    });
+    document.getElementById("sp-search-close")?.addEventListener("click", () => sModal?.classList.add("hidden"));
+    sModal?.addEventListener("click", (e) => { if (e.target === sModal) sModal.classList.add("hidden"); });
+    sInput?.addEventListener("input", () => renderHits(sInput.value));
+    document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); } });
 
-    // C. Penanda Halaman & Favorit Pembaca
-    function getBookmarks() {
-      try { return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || "[]"); } catch { return []; }
-    }
-    function saveBookmarks(list) {
-      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list));
-      refreshBookmarkUI();
-    }
-    function refreshBookmarkUI() {
-      const list = getBookmarks();
-      const countEl = document.getElementById("sp-saved-count");
-      if (countEl) countEl.textContent = String(list.length);
-
-      const activeS = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
-      const activeC = activeS?.chapters?.[state.currentIndex];
-      const isSaved = activeS && activeC && list.some((b) => b.seriesId === activeS.id && b.chapterId === activeC.id);
-      const bmBtn = document.getElementById("sp-bookmark-btn");
-      const bmIcon = document.getElementById("sp-bookmark-icon");
-      const bmLabel = document.getElementById("sp-bookmark-label");
-      bmBtn?.classList.toggle("active", Boolean(isSaved));
-      if (bmIcon) bmIcon.textContent = isSaved ? "?" : "?";
-      if (bmLabel) bmLabel.textContent = isSaved ? "Tersimpan" : "Tandai";
-
-      const listEl = document.getElementById("sp-bookmarks-list");
-      if (listEl) {
-        listEl.innerHTML = list.length ? list.map((b) => `
-          <button type="button" class="sp-saved-card" data-sid="${escapeHTML(b.seriesId)}" data-cid="${escapeHTML(b.chapterId)}">
-            <small>${escapeHTML(b.seriesTitle)} &bull; ${escapeHTML(b.chapterLabel)}</small>
-            <strong>${escapeHTML(b.chapterTitle)}</strong>
-          </button>
-        `).join("") : `<p style="font-size:0.76rem;color:var(--text-secondary);">Belum ada bab yang ditandai.</p>`;
-
-        listEl.querySelectorAll(".sp-saved-card").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const sIdx = state.series.findIndex((s) => s.id === btn.dataset.sid);
-            if (sIdx >= 0 && typeof switchSeries === "function") {
-              switchSeries(sIdx);
-              const cIdx = (state.series[sIdx].chapters || []).findIndex((c) => c.id === btn.dataset.cid);
-              if (cIdx >= 0 && typeof switchChapter === "function") {
-                setTimeout(() => switchChapter(cIdx), 80);
-              }
-            }
-            document.getElementById("sp-bookmarks-popover")?.classList.add("hidden");
-          });
-        });
-      }
-    }
-
+    // Penanda Bab
+    const BM_KEY = "adib_saved_bookmarks_v1";
     document.getElementById("sp-bookmark-btn")?.addEventListener("click", () => {
-      const activeS = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
-      const activeC = activeS?.chapters?.[state.currentIndex];
-      if (!activeS || !activeC) return;
-      let list = getBookmarks();
-      const idx = list.findIndex((b) => b.seriesId === activeS.id && b.chapterId === activeC.id);
+      const s = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
+      const ch = s?.chapters?.[state.currentIndex];
+      if (!s || !ch) return;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(BM_KEY) || "[]"); } catch {}
+      const idx = list.findIndex((b) => b.seriesId === s.id && b.chapterId === ch.id);
       if (idx >= 0) list.splice(idx, 1);
-      else list.unshift({ seriesId: activeS.id, seriesTitle: activeS.titleId, chapterId: activeC.id, chapterLabel: activeC.label, chapterTitle: activeC.titleId });
-      saveBookmarks(list);
+      else list.unshift({ seriesId: s.id, seriesTitle: s.titleId, chapterId: ch.id, chapterLabel: ch.label, chapterTitle: ch.titleId });
+      localStorage.setItem(BM_KEY, JSON.stringify(list));
+      const saved = idx < 0;
+      const ic = document.getElementById("sp-bookmark-icon");
+      const lb = document.getElementById("sp-bookmark-label");
+      if (ic) ic.textContent = saved ? "?" : "?";
+      if (lb) lb.textContent = saved ? "Tersimpan" : "Tandai";
     });
 
-    const bmPop = document.getElementById("sp-bookmarks-popover");
-    document.getElementById("sp-saved-list-btn")?.addEventListener("click", () => {
-      refreshBookmarkUI();
-      bmPop?.classList.toggle("hidden");
-      document.getElementById("sp-ambient-popover")?.classList.add("hidden");
-    });
-    document.getElementById("sp-bookmarks-close")?.addEventListener("click", () => bmPop?.classList.add("hidden"));
-
-    // D. Mixer Suara Alam Ambient (Web Audio Synthesizer)
-    let ambCtx = null;
-    let ambNode = null;
-    let ambGain = null;
-    let ambMode = "off";
-
-    function stopAmbient() {
-      if (ambNode) { try { ambNode.stop(); ambNode.disconnect(); } catch {} ambNode = null; }
+    // Kunci Pilihan Judul & Cadangan Editan Anti-Refresh
+    const VAULT_KEY = "adib_series_vault_v1";
+    const LAST_SID = "adib_last_series_id";
+    const LAST_CID = "adib_last_chapter_id";
+    function saveVault() {
+      try {
+        if (Array.isArray(state.series) && state.series.length > 0) localStorage.setItem(VAULT_KEY, JSON.stringify(state.series));
+        const s = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
+        if (s?.id) {
+          localStorage.setItem(LAST_SID, s.id);
+          const ch = s.chapters?.[state.currentIndex];
+          if (ch?.id) localStorage.setItem(LAST_CID, ch.id);
+        }
+      } catch {}
     }
-    function startAmbient(mode) {
-      stopAmbient();
-      ambMode = mode;
-      const lbl = document.getElementById("sp-ambient-label");
-      const btn = document.getElementById("sp-ambient-btn");
-      const names = { off: "Suara Alam", rain: "Hujan", fire: "Api Unggun", wind: "Angin Malam" };
-      if (lbl) lbl.textContent = names[mode] || "Suara Alam";
-      btn?.classList.toggle("active", mode !== "off");
-      if (mode === "off") return;
-
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!ambCtx) ambCtx = new AC();
-      if (ambCtx.state === "suspended") ambCtx.resume();
-
-      const bufSize = ambCtx.sampleRate * 2;
-      const buffer = ambCtx.createBuffer(1, bufSize, ambCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      let lastOut = 0;
-      for (let i = 0; i < bufSize; i++) {
-        const white = Math.random() * 2 - 1;
-        if (mode === "rain") {
-          data[i] = white * 0.28;
-        } else if (mode === "wind") {
-          lastOut = (lastOut + 0.02 * white) / 1.02;
-          data[i] = lastOut * 2.4;
-        } else {
-          lastOut = (lastOut + 0.05 * white) / 1.05;
-          const crackle = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.7 : 0;
-          data[i] = lastOut * 1.4 + crackle;
+    document.addEventListener("click", (e) => {
+      const sBtn = e.target.closest(".series-pill-card");
+      if (sBtn) {
+        const s = state.series[Number(sBtn.dataset.sidx)];
+        if (s?.id) { localStorage.setItem(LAST_SID, s.id); if (s.chapters?.[0]?.id) localStorage.setItem(LAST_CID, s.chapters[0].id); }
+      }
+      if (e.target.closest(".drawer-chapter-item")) setTimeout(saveVault, 60);
+    });
+    ["series-composer-form", "chapter-composer-form"].forEach((fid) => {
+      document.getElementById(fid)?.addEventListener("submit", () => {
+        setTimeout(() => {
+          saveVault();
+          if (state.series?.length) fetch("/api/sync-snapshot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ series: state.series }) }).catch(() => {});
+        }, 700);
+      });
+    });
+    (async () => {
+      let t = 0;
+      while ((!state.series || state.series.length === 0) && t < 30) { await new Promise((r) => setTimeout(r, 120)); t++; }
+      if (!state.series?.length) return;
+      try {
+        const v = JSON.parse(localStorage.getItem(VAULT_KEY) || "null");
+        if (Array.isArray(v) && v.length > 0) {
+          const byId = new Map(state.series.map((s) => [s.id, s]));
+          v.forEach((vs) => { if (vs?.id) byId.set(vs.id, vs); });
+          state.series = Array.from(byId.values());
+        }
+      } catch {}
+      const sid = localStorage.getItem(LAST_SID);
+      const cid = localStorage.getItem(LAST_CID);
+      if (sid) {
+        const sIdx = state.series.findIndex((s) => s.id === sid);
+        if (sIdx >= 0) {
+          state.currentSeriesIndex = sIdx;
+          const cIdx = (state.series[sIdx].chapters || []).findIndex((c) => c.id === cid);
+          if (cIdx >= 0) state.currentIndex = cIdx;
         }
       }
-
-      const src = ambCtx.createBufferSource();
-      src.buffer = buffer;
-      src.loop = true;
-
-      const filter = ambCtx.createBiquadFilter();
-      filter.type = mode === "rain" ? "bandpass" : "lowpass";
-      filter.frequency.value = mode === "rain" ? 1100 : mode === "wind" ? 340 : 620;
-
-      ambGain = ambCtx.createGain();
-      const volSlider = document.getElementById("sp-ambient-vol");
-      ambGain.gain.value = ((Number(volSlider?.value) || 35) / 100) * 0.28;
-
-      src.connect(filter);
-      filter.connect(ambGain);
-      ambGain.connect(ambCtx.destination);
-      src.start();
-      ambNode = src;
-    }
-
-    const ambPop = document.getElementById("sp-ambient-popover");
-    document.getElementById("sp-ambient-btn")?.addEventListener("click", () => {
-      ambPop?.classList.toggle("hidden");
-      bmPop?.classList.add("hidden");
-    });
-    document.getElementById("sp-ambient-close")?.addEventListener("click", () => ambPop?.classList.add("hidden"));
-    document.querySelectorAll(".sp-amb-opt").forEach((opt) => {
-      opt.addEventListener("click", () => {
-        document.querySelectorAll(".sp-amb-opt").forEach((o) => o.classList.remove("active"));
-        opt.classList.add("active");
-        startAmbient(opt.dataset.amb);
-      });
-    });
-    document.getElementById("sp-ambient-vol")?.addEventListener("input", (e) => {
-      if (ambGain && ambCtx) {
-        ambGain.gain.setTargetAtTime(((Number(e.target.value) || 0) / 100) * 0.28, ambCtx.currentTime, 0.05);
-      }
-    });
-
-    // E. Mode Fokus Sinematik & Penghitung Durasi Baca
-    const focusBtn = document.getElementById("sp-focus-btn");
-    let peekTimeout = null;
-    focusBtn?.addEventListener("click", () => {
-      const on = document.body.classList.toggle("theater-focus-mode");
-      focusBtn.classList.toggle("active", on);
-    });
-    ["mousemove", "touchstart"].forEach((evt) => {
-      window.addEventListener(evt, () => {
-        if (!document.body.classList.contains("theater-focus-mode")) return;
-        document.body.classList.add("focus-peek");
-        clearTimeout(peekTimeout);
-        peekTimeout = setTimeout(() => document.body.classList.remove("focus-peek"), 1800);
-      }, { passive: true });
-    });
-
-    let readSec = 0;
-    const timerEl = document.getElementById("sp-read-timer");
-    setInterval(() => {
-      if (document.hidden) return;
-      readSec++;
-      if (timerEl) {
-        const m = Math.floor(readSec / 60);
-        const s = readSec % 60;
-        timerEl.textContent = `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
-      }
-    }, 1000);
+      if (typeof renderSeriesSelector === "function") renderSeriesSelector();
+      if (typeof renderDrawerList === "function") renderDrawerList();
+      if (typeof renderActiveChapter === "function") renderActiveChapter();
+      saveVault();
+    })();
   }
-  initSanctuaryPlusSuite();
+  initPullupSanctuary();
+  // PULLUP-SANCTUARY-JS-END
 
   initAnthology();
 });

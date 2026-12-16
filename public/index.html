@@ -116,6 +116,102 @@
       </button>
     </nav>
 
+        <!-- PULLUP-SANCTUARY-START -->
+    <div id="adib-pullup-dock" class="adib-pullup-dock" aria-label="Makna Lagu & Suasana Baca">
+      <div id="adib-pullup-sheet" class="adib-pullup-sheet">
+        <div class="pullup-sheet-head">
+          <div class="pullup-sheet-badges">
+            <span id="bgm-lyric-badge" class="bgm-lyric-badge">? INTRO</span>
+            <span id="bgm-lyric-time" class="bgm-lyric-time">0:00 / 0:00</span>
+            <div id="luxury-spectrum-wrap" class="luxury-spectrum-wrap" aria-hidden="true"></div>
+          </div>
+          <div class="bgm-lyric-actions">
+            <button type="button" id="bgm-offset-minus" class="bgm-mini-btn" title="Majukan lirik 0.5 detik">-0.5s</button>
+            <button type="button" id="bgm-offset-plus" class="bgm-mini-btn" title="Mundurkan lirik 0.5 detik">+0.5s</button>
+          </div>
+        </div>
+
+        <p id="bgm-lyric-line" class="bgm-lyric-line">Menunggu alunan nada pertama...</p>
+        <p id="bgm-lyric-meaning" class="bgm-lyric-meaning">Tekan tombol musik di bawah untuk mulai menyimak makna tiap bait.</p>
+
+        <div id="bgm-lyric-progress" class="bgm-lyric-progress" title="Klik untuk lompat ke detik lagu">
+          <div id="bgm-lyric-progress-fill"></div>
+        </div>
+
+        <div class="pullup-tools-grid">
+          <button type="button" id="luxury-weather-btn" class="pullup-tool-chip" title="Ganti Cuaca Latar">
+            <span id="luxury-weather-icon">&#10022;</span>
+            <span id="luxury-weather-label">Suasana: Bawaan</span>
+          </button>
+          <button type="button" id="sp-ambient-cycle-btn" class="pullup-tool-chip" title="Suara Alam Latar">
+            <span>&#127783;</span>
+            <span id="sp-ambient-label">Alam: Mati</span>
+          </button>
+          <button type="button" id="luxury-quote-open-btn" class="pullup-tool-chip pullup-tool-gold" title="Buat Kartu Kutipan HD">
+            <span>&#10077;</span>
+            <span>Kartu Kutipan</span>
+          </button>
+          <button type="button" id="sp-bookmark-btn" class="pullup-tool-chip" title="Tandai Bab Ini">
+            <span id="sp-bookmark-icon">&#9734;</span>
+            <span id="sp-bookmark-label">Tandai</span>
+          </button>
+          <button type="button" id="sp-search-btn" class="pullup-tool-chip" title="Cari Cerita (Ctrl+K)">
+            <span>&#128269;</span>
+            <span>Cari</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="adib-pullup-pill" class="adib-pullup-pill" role="button" tabindex="0" aria-expanded="false" title="Tarik atau klik panah untuk melihat makna lagu & suasana">
+        <span class="pullup-note-dot">&#9834;</span>
+        <div class="pullup-pill-text">
+          <strong id="pullup-pill-title">Lana Del Rey</strong>
+          <span id="pullup-pill-preview">Intro instrumental mengalun pelan...</span>
+        </div>
+        <span class="pullup-pill-tag">&#128214; Makna</span>
+        <button type="button" id="adib-pullup-toggle" class="pullup-arrow-btn" aria-label="Buka atau tutup makna lagu">&#9650;</button>
+      </div>
+    </div>
+
+    <canvas id="luxury-weather-canvas" aria-hidden="true"></canvas>
+    <div id="sanctuary-aurora-glow" class="sanctuary-aurora-glow" aria-hidden="true"></div>
+
+    <button type="button" id="luxury-selection-pop" class="luxury-selection-pop hidden">
+      &#10022; Jadikan Kartu Kutipan
+    </button>
+
+    <div id="luxury-quote-modal" class="luxury-quote-modal hidden" role="dialog" aria-modal="true" aria-label="Studio Kartu Kutipan">
+      <div class="luxury-quote-card-box">
+        <div class="luxury-quote-head">
+          <div>
+            <span class="luxury-q-eyebrow">EDISI POSTER KUTIPAN HD</span>
+            <h3>Abadikan Baris Cerita</h3>
+          </div>
+          <button type="button" id="luxury-quote-close" class="close-circle-btn" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="luxury-quote-preview-wrap">
+          <canvas id="luxury-quote-canvas" width="1080" height="1350"></canvas>
+        </div>
+        <textarea id="luxury-quote-input" rows="3" maxlength="340" placeholder="Tulis atau ubah kutipan yang ingin diabadikan..."></textarea>
+        <div class="luxury-quote-actions">
+          <button type="button" id="luxury-quote-theme-btn" class="luxury-pill-btn">Tema: Tengah Malam</button>
+          <button type="button" id="luxury-quote-copy-btn" class="luxury-pill-btn">Salin Teks</button>
+          <button type="button" id="luxury-quote-download-btn" class="luxury-pill-btn luxury-pill-gold">Unduh Poster PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sp-search-modal" class="sp-modal hidden" role="dialog" aria-modal="true" aria-label="Pencarian Cerita">
+      <div class="sp-modal-box">
+        <div class="sp-search-bar">
+          <span>&#128269;</span>
+          <input type="text" id="sp-search-input" placeholder="Ketik kata kunci judul cerita, bab, atau kalimat..." autocomplete="off" />
+          <button type="button" id="sp-search-close" class="sp-mini-x">&times;</button>
+        </div>
+        <div id="sp-search-results" class="sp-search-results"></div>
+      </div>
+    </div>
+    <!-- PULLUP-SANCTUARY-END -->
     <audio id="bgm-audio-player" preload="metadata"></audio>
 
     <!-- Laci Rak Judul Cerita, Daftar Bab & Lingkaran Sahabat -->
@@ -745,67 +841,6 @@
     <script src="script.js"></script>
 
     <script src="script.js"></script>
-      <!-- Paket Fitur Tambahan: Pencarian, Penanda, Ambient Mixer & Mode Fokus (Additive) -->
-    <div id="sanctuary-plus-root">
-      <div id="sanctuary-aurora-glow" class="sanctuary-aurora-glow" aria-hidden="true"></div>
-
-      <div class="sanctuary-quick-dock" aria-label="Alat Baca Cepat">
-        <button type="button" id="sp-search-btn" class="sp-chip-btn" title="Cari Judul, Bab, atau Kutipan (Ctrl+K)">
-          <span>&#128269;</span><span>Cari</span>
-        </button>
-        <button type="button" id="sp-bookmark-btn" class="sp-chip-btn" title="Simpan Bab Ini ke Penanda">
-          <span id="sp-bookmark-icon">&#9734;</span><span id="sp-bookmark-label">Tandai</span>
-        </button>
-        <button type="button" id="sp-saved-list-btn" class="sp-chip-btn" title="Lihat Daftar Bab Tersimpan">
-          <span>&#128278;</span><span id="sp-saved-count">0</span>
-        </button>
-        <button type="button" id="sp-ambient-btn" class="sp-chip-btn" title="Mixer Suara Alam Ambient">
-          <span>&#127783;</span><span id="sp-ambient-label">Suara Alam</span>
-        </button>
-        <button type="button" id="sp-focus-btn" class="sp-chip-btn" title="Mode Fokus Membaca">
-          <span>&#9673;</span><span>Fokus</span>
-        </button>
-        <span id="sp-read-timer" class="sp-timer-badge" title="Durasi Sesi Membaca">00:00</span>
       </div>
-
-      <!-- Popover Mixer Suara Alam -->
-      <div id="sp-ambient-popover" class="sp-popover hidden" role="dialog" aria-label="Mixer Suara Alam">
-        <div class="sp-pop-head">
-          <strong>Mixer Suara Alam</strong>
-          <button type="button" id="sp-ambient-close" class="sp-mini-x">&times;</button>
-        </div>
-        <div class="sp-ambient-grid">
-          <button type="button" class="sp-amb-opt active" data-amb="off">Mati</button>
-          <button type="button" class="sp-amb-opt" data-amb="rain">&#127783; Hujan</button>
-          <button type="button" class="sp-amb-opt" data-amb="fire">&#128293; Api Unggun</button>
-          <button type="button" class="sp-amb-opt" data-amb="wind">&#127788; Angin Malam</button>
-        </div>
-        <label class="sp-vol-row">
-          <span>Volume Alam</span>
-          <input type="range" id="sp-ambient-vol" min="0" max="100" value="35" />
-        </label>
-      </div>
-
-      <!-- Popover Daftar Penanda Tersimpan -->
-      <div id="sp-bookmarks-popover" class="sp-popover hidden" role="dialog" aria-label="Penanda Tersimpan">
-        <div class="sp-pop-head">
-          <strong>Bab &amp; Judul Tersimpan</strong>
-          <button type="button" id="sp-bookmarks-close" class="sp-mini-x">&times;</button>
-        </div>
-        <div id="sp-bookmarks-list" class="sp-saved-items"></div>
-      </div>
-
-      <!-- Modal Pencarian Cepat (Ctrl + K) -->
-      <div id="sp-search-modal" class="sp-modal hidden" role="dialog" aria-modal="true" aria-label="Pencarian Cerita">
-        <div class="sp-modal-box">
-          <div class="sp-search-bar">
-            <span>&#128269;</span>
-            <input type="text" id="sp-search-input" placeholder="Ketik kata kunci judul cerita, bab, atau kalimat..." autocomplete="off" />
-            <button type="button" id="sp-search-close" class="sp-mini-x">&times;</button>
-          </div>
-          <div id="sp-search-results" class="sp-search-results"></div>
-        </div>
-      </div>
-    </div>
 </body>
 </html>
