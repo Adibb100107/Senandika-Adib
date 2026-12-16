@@ -9,8 +9,41 @@ const BUNDLED_FILE = path.join(__dirname, "data", "anthology.json");
 const DATA_DIR = process.env.VERCEL ? "/tmp" : path.join(__dirname, "data");
 const DATA_FILE = path.join(DATA_DIR, "anthology.json");
 
+let redis = null;
+const REDIS_URL =
+  process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const REDIS_TOKEN =
+  process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+const REDIS_KEY = "senandika_adib_data_v1";
+
+if (REDIS_URL && REDIS_TOKEN) {
+  const { Redis } = require("@upstash/redis");
+  redis = new Redis({ url: REDIS_URL, token: REDIS_TOKEN });
+}
+
+function isValidAdminPin(inputPin, data) {
+  const candidate = String(inputPin || "").trim();
+  if (!candidate) return false;
+  const envPin = String(process.env.ADMIN_PIN || "").trim();
+  const storedPin = String(data?.authorPin || "9988").trim();
+  return candidate === storedPin || (envPin !== "" && candidate === envPin);
+}
+
 app.use(express.json({ limit: "3mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+app.use((req, res, next) => {
+  if (
+    req.path === "/server.js" ||
+    req.path === "/package.json" ||
+    req.path === "/package-lock.json" ||
+    req.path === "/vercel.json" ||
+    req.path.startsWith("/data/")
+  ) {
+    return res.status(404).end();
+  }
+  next();
+});
+app.use(express.static(__dirname));
 
 /* =========================================================
    DATA BAWAAN: JUDUL CERITA 1 ("SENANDIKA ADIB" - 10 BAB)
@@ -594,40 +627,95 @@ function ensureDataFile() {
   }
 }
 
+function normalizeAnthologyData(parsed) {
+  let changed = false;
+  if (!parsed || typeof parsed !== "object") {
+    return { data: JSON.parse(JSON.stringify(DEFAULT_DATA)), changed: true };
+  }
+
+  if (!Array.isArray(parsed.series) || parsed.series.length === 0) {
+    const legacyChapters = Array.isArray(parsed.chapters)
+      ? parsed.chapters
+      : DEFAULT_CHAPTERS;
+    parsed.series = JSON.parse(JSON.stringify(DEFAULT_DATA.series));
+    parsed.series[0].chapters = legacyChapters;
+    changed = true;
+  }
+
+  const deletedIds = Array.isArray(parsed.deletedSeriesIds)
+    ? parsed.deletedSeriesIds
+    : [];
+
+  // Pulihkan otomatis judul bawaan (seperti "Senandika Adib" 10 Bab) jika hilang dari penyimpanan lama
+  // tanpa menghapus judul cerita baru yang sudah dibuat user
+  for (let i = DEFAULT_DATA.series.length - 1; i >= 0; i--) {
+    const defSeries = DEFAULT_DATA.series[i];
+    const exists = parsed.series.some((s) => s.id === defSeries.id);
+    if (!exists && !deletedIds.includes(defSeries.id)) {
+      const restored = JSON.parse(JSON.stringify(defSeries));
+      if (defSeries.id === "seri-senandika-adib" && Array.isArray(parsed.chapters) && parsed.chapters.length > 0) {
+        restored.chapters = parsed.chapters;
+      }
+      parsed.series.unshift(restored);
+      changed = true;
+    }
+  }
+
+  if (!Array.isArray(parsed.whispers)) {
+    parsed.whispers = JSON.parse(JSON.stringify(DEFAULT_DATA.whispers));
+    changed = true;
+  }
+
+  if (typeof parsed.lanternCount !== "number") {
+    parsed.lanternCount = DEFAULT_DATA.lanternCount;
+    changed = true;
+  }
+
+  return { data: parsed, changed };
+}
+
 async function readData() {
+  if (redis) {
+    try {
+      const saved = await redis.get(REDIS_KEY);
+      if (saved && typeof saved === "object") {
+        const { data: normalized, changed } = normalizeAnthologyData(saved);
+        if (changed) {
+          await redis.set(REDIS_KEY, normalized);
+        }
+        return normalized;
+      }
+      const seed = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      await redis.set(REDIS_KEY, seed);
+      return seed;
+    } catch (err) {
+      console.error("Redis read fallback:", err.message);
+    }
+  }
+
   ensureDataFile();
   try {
     const raw = await fsp.readFile(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw);
-
-    if (!Array.isArray(parsed.series) || parsed.series.length === 0) {
-      const legacyChapters = Array.isArray(parsed.chapters)
-        ? parsed.chapters
-        : DEFAULT_CHAPTERS;
-      parsed.series = [
-        {
-          id: "seri-senandika-adib",
-          titleId: "Senandika Adib",
-          titleEn: "Adib's Soliloquy",
-          taglineId:
-            "Sepuluh bab perjalanan logika, cinta yang diam-diam berdoa, dan hangatnya lingkaran keluarga.",
-          taglineEn:
-            "Ten chapters of logic, quietly praying love, and the warmth of a chosen family.",
-          category: "Antologi Utama",
-          accent: "#7aa2f7",
-          chapters: legacyChapters,
-        },
-      ];
-      await writeData(parsed);
+    const { data: normalized, changed } = normalizeAnthologyData(parsed);
+    if (changed) {
+      await writeData(normalized);
     }
-
-    return parsed;
+    return normalized;
   } catch {
     return JSON.parse(JSON.stringify(DEFAULT_DATA));
   }
 }
 
 async function writeData(data) {
+  if (redis) {
+    try {
+      await redis.set(REDIS_KEY, data);
+      return;
+    } catch (err) {
+      console.error("Redis write fallback:", err.message);
+    }
+  }
   ensureDataFile();
   await fsp.writeFile(DATA_FILE, JSON.stringify(data, null, 2), "utf8");
 }
@@ -669,7 +757,7 @@ app.get("/api/anthology", async (req, res) => {
 app.post("/api/admin/verify", async (req, res) => {
   const data = await readData();
   const { pin } = req.body;
-  if (!pin || pin !== data.authorPin) {
+  if (!isValidAdminPin(pin, data)) {
     return res.status(401).json({ valid: false, error: "PIN Admin salah." });
   }
   res.json({ valid: true });
@@ -678,7 +766,7 @@ app.post("/api/admin/verify", async (req, res) => {
 app.post("/api/admin/pin", async (req, res) => {
   const data = await readData();
   const { pin, newPin } = req.body;
-  if (pin !== data.authorPin) {
+  if (!isValidAdminPin(pin, data)) {
     return res.status(401).json({ error: "PIN lama salah." });
   }
   const cleanNew = cleanText(newPin, 40);
@@ -694,7 +782,7 @@ app.post("/api/admin/pin", async (req, res) => {
 app.post("/api/series", async (req, res) => {
   try {
     const data = await readData();
-    if (req.body.pin !== data.authorPin) {
+    if (!isValidAdminPin(req.body.pin, data)) {
       return res.status(401).json({ error: "PIN Admin salah." });
     }
     const titleId = cleanText(req.body.titleId, 140);
@@ -730,7 +818,7 @@ app.post("/api/series", async (req, res) => {
 app.put("/api/series/:seriesId", async (req, res) => {
   try {
     const data = await readData();
-    if (req.body.pin !== data.authorPin) {
+    if (!isValidAdminPin(req.body.pin, data)) {
       return res.status(401).json({ error: "PIN Admin salah." });
     }
     const target = data.series.find((s) => s.id === req.params.seriesId);
@@ -758,13 +846,19 @@ app.put("/api/series/:seriesId", async (req, res) => {
 app.delete("/api/series/:seriesId", async (req, res) => {
   try {
     const data = await readData();
-    if (req.body.pin !== data.authorPin) {
+    if (!isValidAdminPin(req.body.pin, data)) {
       return res.status(401).json({ error: "PIN Admin salah." });
     }
     if (data.series.length <= 1) {
       return res
         .status(400)
         .json({ error: "Minimal harus tersisa 1 judul cerita." });
+    }
+    data.deletedSeriesIds = Array.isArray(data.deletedSeriesIds)
+      ? data.deletedSeriesIds
+      : [];
+    if (!data.deletedSeriesIds.includes(req.params.seriesId)) {
+      data.deletedSeriesIds.push(req.params.seriesId);
     }
     data.series = data.series.filter((s) => s.id !== req.params.seriesId);
     await writeData(data);
@@ -780,7 +874,7 @@ app.delete("/api/series/:seriesId", async (req, res) => {
 app.post("/api/chapters", async (req, res) => {
   try {
     const data = await readData();
-    if (req.body.pin !== data.authorPin) {
+    if (!isValidAdminPin(req.body.pin, data)) {
       return res.status(401).json({ error: "Akses ditolak. PIN Admin salah." });
     }
 
@@ -860,7 +954,7 @@ app.post("/api/chapters", async (req, res) => {
 app.put("/api/chapters/:id", async (req, res) => {
   try {
     const data = await readData();
-    if (req.body.pin !== data.authorPin) {
+    if (!isValidAdminPin(req.body.pin, data)) {
       return res.status(401).json({ error: "PIN Admin salah." });
     }
 
@@ -995,7 +1089,7 @@ app.post("/api/chapters/:id/comments/:commentId/like", async (req, res) => {
 app.post("/api/chapters/reorder", async (req, res) => {
   const data = await readData();
   const { pin, id, direction } = req.body;
-  if (pin !== data.authorPin) {
+  if (!isValidAdminPin(pin, data)) {
     return res.status(401).json({ error: "PIN Admin salah." });
   }
   const loc = findChapterLocation(data, id);
@@ -1015,7 +1109,7 @@ app.post("/api/chapters/reorder", async (req, res) => {
 
 app.delete("/api/chapters/:id", async (req, res) => {
   const data = await readData();
-  if (req.body.pin !== data.authorPin) {
+  if (!isValidAdminPin(req.body.pin, data)) {
     return res.status(401).json({ error: "PIN Admin salah." });
   }
   const loc = findChapterLocation(data, req.params.id);
@@ -1072,7 +1166,7 @@ app.post("/api/whispers", async (req, res) => {
 
 app.delete("/api/whispers/:id", async (req, res) => {
   const data = await readData();
-  if (req.body.pin !== data.authorPin) {
+  if (!isValidAdminPin(req.body.pin, data)) {
     return res.status(401).json({ error: "PIN Admin salah." });
   }
   data.whispers = data.whispers.filter(
@@ -1083,7 +1177,11 @@ app.delete("/api/whispers/:id", async (req, res) => {
 });
 
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  const publicIndex = path.join(__dirname, "public", "index.html");
+  if (fs.existsSync(publicIndex)) {
+    return res.sendFile(publicIndex);
+  }
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 if (require.main === module) {

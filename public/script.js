@@ -782,12 +782,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (!seriesSelectorList) return;
 
+    seriesSelectorList.style.setProperty("display", "flex", "important");
+    seriesSelectorList.style.setProperty("flex-direction", "column", "important");
+    seriesSelectorList.style.setProperty("max-height", "none", "important");
+    seriesSelectorList.style.setProperty("overflow", "visible", "important");
+
     seriesSelectorList.innerHTML = state.series
       .map((s, idx) => {
         const active = idx === state.currentSeriesIndex;
         const count = (s.chapters || []).length;
         return `
-          <button type="button" class="series-pill-card ${active ? "active" : ""}" data-sidx="${idx}">
+          <button type="button" class="series-pill-card ${active ? "active" : ""}" data-sidx="${idx}" style="display:block !important;visibility:visible !important;opacity:1 !important;">
             <div class="series-pill-top">
               <span class="series-dot" style="background:${escapeHTML(s.accent || "#7aa2f7")}"></span>
               <span class="series-pill-title">${escapeHTML(s.titleId)}</span>
@@ -958,21 +963,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const chapters = getActiveChapters();
     if (!activeSeries || !chapterStage) return;
 
-    const seriesSwitcherBarHTML = `
-      <div class="stage-series-bar reveal-line">
-        <div class="stage-series-info">
-          <span class="stage-series-eyebrow">JUDUL CERITA AKTIF</span>
-          <strong>
-            <span class="lang-id">${escapeHTML(activeSeries.titleId)}</span>
-            <span class="lang-en">${escapeHTML(activeSeries.titleEn || activeSeries.titleId)}</span>
-          </strong>
-        </div>
-        <button type="button" id="stage-switch-series-btn" class="mini-outline-btn">
-          Pilih Judul Cerita (${state.series.length})
-        </button>
-      </div>
-    `;
-
     // Jika judul cerita baru belum memiliki bab
     if (chapters.length === 0) {
       document.documentElement.style.setProperty("--bg-color", "#090d1a");
@@ -985,8 +975,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       chapterStage.innerHTML = `
         <article class="container" style="padding-top:8.5rem;">
-          ${seriesSwitcherBarHTML}
-          <div class="chapter-end-banner reveal-line" style="margin-top:2rem;">
+          <div class="chapter-end-banner reveal-line" style="margin-top:1rem;">
             <p class="end-seal">JUDUL CERITA BARU &bull; MENANTI BAB PERTAMA</p>
             <h2 class="end-title">${escapeHTML(activeSeries.titleId)}</h2>
             <p style="color:var(--text-secondary);max-width:560px;margin:0 auto 1.6rem;">
@@ -997,16 +986,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 + Tulis Bab I Sekarang (Meja Tulis)
               </button>
               <button type="button" id="empty-browse-btn" class="outline-pill-btn">
-                Buka Rak Judul Cerita
+                Buka Daftar Judul &amp; Bab
               </button>
             </div>
           </div>
         </article>
       `;
 
-      document
-        .getElementById("stage-switch-series-btn")
-        ?.addEventListener("click", openDrawer);
       document
         .getElementById("empty-browse-btn")
         ?.addEventListener("click", openDrawer);
@@ -1154,7 +1140,6 @@ document.addEventListener("DOMContentLoaded", () => {
     chapterStage.innerHTML = `
       <article class="container">
         <header class="story-hero">
-          ${seriesSwitcherBarHTML}
           <div class="hero-top-flex">
             <div>
               <div class="eyebrow-row reveal-line">
@@ -1237,10 +1222,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </section>
       </article>
     `;
-
-    document
-      .getElementById("stage-switch-series-btn")
-      ?.addEventListener("click", openDrawer);
 
     mountLottieAnimations();
     bindStageInteractions();
@@ -1701,6 +1682,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const data = await res.json();
 
         if (!res.ok) {
+          if (res.status === 401) {
+            state.verifiedPin = "";
+            adminWorkspace?.classList.add("hidden");
+            pinGate?.classList.remove("hidden");
+            if (pinError) {
+              pinError.textContent =
+                data.error || "Sesi PIN berakhir. Masukkan kembali PIN Admin.";
+            }
+            return;
+          }
           if (statusEl) {
             statusEl.textContent =
               data.error || "Gagal menyimpan judul cerita.";

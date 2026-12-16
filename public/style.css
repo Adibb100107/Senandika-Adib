@@ -1510,11 +1510,14 @@ body.font-sans-mode .prose {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  max-height: 155px;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .series-pill-card {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   width: 100%;
   text-align: left;
   background: rgba(255, 255, 255, 0.035);
@@ -1663,4 +1666,45 @@ body.font-sans-mode .prose {
   .story-hero {
     padding-top: 9.8rem;
   }
+}
+
+/* =========================================
+   CHIP KOLEKSI JUDUL CERITA DI HALAMAN UTAMA
+   ========================================= */
+.stage-series-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.45rem;
+}
+
+.stage-series-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-organic);
+}
+
+.stage-series-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.stage-series-chip.active {
+  border-color: var(--accent-color);
+  background: rgba(122, 162, 247, 0.16);
+  font-weight: 600;
+}
+
+.series-selector-list {
+  max-height: none;
+  overflow: visible;
 }

@@ -1,12 +1,70 @@
 /* =========================================================
-   SENANDIKA ADIB — CINEMATIC LITERARY ADDON (JS)
+   SENANDIKA ADIB — CINEMATIC LITERARY ADDON (UNIFIED & SLIDE)
    ========================================================= */
 (function () {
   if (window.__SA_CINEMA_LOADED__) return;
   window.__SA_CINEMA_LOADED__ = true;
 
+  let legacyMusicBtnRef = null;
+  let legacySwitchBtnRef = null;
+  let detectedLegacyUrls = [];
+
+  /* Tangkap URL audio jika script lama membuat new Audio(...) */
+  const NativeAudio = window.Audio;
+  window.Audio = function (src) {
+    if (src && typeof src === "string" && !detectedLegacyUrls.includes(src)) {
+      detectedLegacyUrls.push(src);
+    }
+    return new NativeAudio(src);
+  };
+  window.Audio.prototype = NativeAudio.prototype;
+
   /* ---------------------------------------------------------
-     1. DAFTAR LAGU (TERMASUK "BERANJAK DEWASA - NADIN AMIZAH")
+     1. SEMBUNYIKAN PEMUTAR LAGU LAMA DI DOCK BAWAH
+     --------------------------------------------------------- */
+  function hideLegacyDockMusic() {
+    document.querySelectorAll("button").forEach((btn) => {
+      if (btn.closest("#sa-music-addon") || btn.id === "sa-restore-arrow") {
+        return;
+      }
+      const txt = (btn.textContent || "").trim();
+      const id = (btn.id || "").toLowerCase();
+
+      const isLegacyMusicBtn =
+        /lany|lana|beranjak|musik|music|bgm/i.test(txt) ||
+        /^•\s/.test(txt) ||
+        id.includes("music") ||
+        id.includes("bgm");
+
+      if (isLegacyMusicBtn) {
+        legacyMusicBtnRef = btn;
+        btn.style.setProperty("display", "none", "important");
+
+        const nextEl = btn.nextElementSibling;
+        if (
+          nextEl &&
+          nextEl.tagName === "BUTTON" &&
+          !nextEl.closest("#sa-music-addon")
+        ) {
+          const nextTxt = (nextEl.textContent || "").trim();
+          const nextId = (nextEl.id || "").toLowerCase();
+          if (
+            nextTxt === "⇄" ||
+            nextTxt === "⏭" ||
+            nextId.includes("music") ||
+            nextId.includes("next") ||
+            nextId.includes("track")
+          ) {
+            legacySwitchBtnRef = nextEl;
+            nextEl.style.setProperty("display", "none", "important");
+          }
+        }
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     2. DAFTAR LAGU & ARTI PUITIS (NADIN AMIZAH + LANY + LANA)
      --------------------------------------------------------- */
   const TRACKS = [
     {
@@ -16,8 +74,20 @@
       whispers: [
         "“Pada akhirnya semua akan beranjak dewasa, belajar memeluk sepi dengan tenang...”",
         "“Tidak apa-apa merasa rapuh di tengah hari yang tampak baik-baik saja.”",
-        "“Beberapa cerita memang ditulis agar kita selalu punya tempat untuk pulang.”",
+        "“Terkadang yang kita butuhkan bukan nasihat panjang, melainkan seseorang yang mau mendengar.”",
         "“Tarik napas pelan—setiap langkah kecilmu tetap berarti.”",
+      ],
+    },
+    {
+      title: "you!",
+      artist: "LANY",
+      src: "/audio/you-lany.mp3",
+      useLegacyFallback: true,
+      whispers: [
+        "“Kau adalah matahari bagi bumiku—satu-satunya alasan semuanya tetap berputar dengan hangat.”",
+        "“Di antara riuh dunia yang terus berubah, memilikimu terasa seperti pulang ke tempat paling aman.”",
+        "“Tanpa kehadiranmu, bahkan tempat paling indah pun terasa ada yang kurang.”",
+        "“Beberapa nama tidak perlu diucapkan keras-keras untuk selalu dijaga dalam doa.”",
       ],
     },
     {
@@ -25,8 +95,9 @@
       artist: "Lana Del Rey",
       src: "/audio/lana-del-rey.mp3",
       whispers: [
+        "“Akankah kau tetap mencintaiku saat masa muda dan gemerlap ini perlahan memudar?”",
+        "“Ketulusan sejati tidak pernah meminta tepuk tangan untuk tetap tinggal.”",
         "“Malam selalu punya cara paling jujur untuk menjaga nama-nama dalam doa.”",
-        "“Ketulusan tidak pernah meminta tepuk tangan untuk tetap tinggal.”",
       ],
     },
   ];
@@ -34,12 +105,35 @@
   let currentTrackIdx = 0;
   let whisperTimer = null;
   let whisperIdx = 0;
+  let playingViaLegacy = false;
 
-  const customAudio = new Audio();
+  const customAudio = new NativeAudio();
   customAudio.loop = true;
   customAudio.volume = 0.65;
 
-  function pauseOtherAudios() {
+  function syncLegacyAudioSources() {
+    document.querySelectorAll("audio").forEach((el) => {
+      if (el === customAudio) return;
+      const src =
+        el.getAttribute("src") ||
+        el.currentSrc ||
+        el.querySelector("source")?.getAttribute("src") ||
+        "";
+      if (src && !detectedLegacyUrls.includes(src)) {
+        detectedLegacyUrls.push(src);
+      }
+    });
+
+    for (const url of detectedLegacyUrls) {
+      if (/lana|young/i.test(url)) {
+        TRACKS[2].src = url;
+      } else if (!/beranjak/i.test(url)) {
+        TRACKS[1].src = url;
+      }
+    }
+  }
+
+  function stopLegacyPlayback() {
     document.querySelectorAll("audio").forEach((el) => {
       if (el !== customAudio && !el.paused) {
         try {
@@ -47,6 +141,12 @@
         } catch {}
       }
     });
+    if (playingViaLegacy && legacyMusicBtnRef) {
+      try {
+        legacyMusicBtnRef.click();
+      } catch {}
+    }
+    playingViaLegacy = false;
   }
 
   function initMusicAddon() {
@@ -64,8 +164,18 @@
       <button type="button" class="sa-switch-track" id="sa-next-track" title="Ganti Lagu">
         ⇄ Ganti
       </button>
+      <button type="button" class="sa-arrow-btn" id="sa-collapse-arrow" title="Turunkan Bilah (Mode Baca)">
+        ▾
+      </button>
     `;
     document.body.appendChild(bar);
+
+    const restoreBtn = document.createElement("button");
+    restoreBtn.id = "sa-restore-arrow";
+    restoreBtn.type = "button";
+    restoreBtn.title = "Naikkan Bilah";
+    restoreBtn.textContent = "▴";
+    document.body.appendChild(restoreBtn);
 
     const whisperEl = document.createElement("div");
     whisperEl.id = "sa-lyric-whisper";
@@ -73,31 +183,10 @@
 
     const playBtn = document.getElementById("sa-play-toggle");
     const nextBtn = document.getElementById("sa-next-track");
+    const collapseBtn = document.getElementById("sa-collapse-arrow");
     const playIcon = document.getElementById("sa-play-icon");
     const titleEl = document.getElementById("sa-track-title");
     const artistEl = document.getElementById("sa-track-artist");
-
-    function loadTrack(idx, autoPlay = false) {
-      currentTrackIdx = (idx + TRACKS.length) % TRACKS.length;
-      const track = TRACKS[currentTrackIdx];
-      titleEl.textContent = track.title;
-      artistEl.textContent = `— ${track.artist}`;
-      customAudio.src = track.src;
-
-      if (autoPlay) {
-        pauseOtherAudios();
-        customAudio
-          .play()
-          .then(() => updatePlayingState(true))
-          .catch(() => {
-            whisperEl.textContent =
-              "Pastikan file public/audio/beranjak-dewasa.mp3 sudah tersedia.";
-            whisperEl.classList.add("visible");
-          });
-      } else {
-        updatePlayingState(false);
-      }
-    }
 
     function updatePlayingState(isPlaying) {
       bar.classList.toggle("is-playing", isPlaying);
@@ -112,44 +201,89 @@
             whisperEl.textContent = list[whisperIdx % list.length];
             whisperEl.classList.add("visible");
             whisperIdx++;
-          }, 400);
+          }, 350);
         };
         showNextWhisper();
-        whisperTimer = setInterval(showNextWhisper, 7500);
+        whisperTimer = setInterval(showNextWhisper, 7000);
       } else {
         whisperEl.classList.remove("visible");
       }
     }
 
-    playBtn.addEventListener("click", () => {
-      if (customAudio.paused) {
-        pauseOtherAudios();
-        customAudio
-          .play()
-          .then(() => updatePlayingState(true))
-          .catch(() => {
-            whisperEl.textContent =
-              "Taruh file MP3 di public/audio/beranjak-dewasa.mp3 untuk memutar lagu.";
+    function playCurrentTrack() {
+      syncLegacyAudioSources();
+      stopLegacyPlayback();
+
+      const track = TRACKS[currentTrackIdx];
+      customAudio.src = track.src;
+
+      customAudio
+        .play()
+        .then(() => {
+          playingViaLegacy = false;
+          updatePlayingState(true);
+        })
+        .catch(() => {
+          // Jika audio bawaan LANY memakai generator musik lama, aktifkan lewat tombol tersembunyi
+          if (track.useLegacyFallback && legacyMusicBtnRef) {
+            legacyMusicBtnRef.click();
+            playingViaLegacy = true;
+            updatePlayingState(true);
+          } else {
+            whisperEl.textContent = `Taruh file MP3 "${track.title}" di ${track.src} untuk memutar lagu.`;
             whisperEl.classList.add("visible");
-          });
+            updatePlayingState(false);
+          }
+        });
+    }
+
+    function loadTrack(idx, autoPlay = false) {
+      currentTrackIdx = (idx + TRACKS.length) % TRACKS.length;
+      const track = TRACKS[currentTrackIdx];
+      titleEl.textContent = track.title;
+      artistEl.textContent = `— ${track.artist}`;
+      whisperIdx = 0;
+
+      if (autoPlay) {
+        playCurrentTrack();
       } else {
         customAudio.pause();
+        stopLegacyPlayback();
+        updatePlayingState(false);
+      }
+    }
+
+    playBtn.addEventListener("click", () => {
+      const isCurrentlyPlaying = bar.classList.contains("is-playing");
+      if (!isCurrentlyPlaying) {
+        playCurrentTrack();
+      } else {
+        customAudio.pause();
+        stopLegacyPlayback();
         updatePlayingState(false);
       }
     });
 
     nextBtn.addEventListener("click", () => {
-      const wasPlaying = !customAudio.paused;
+      const wasPlaying = bar.classList.contains("is-playing");
       loadTrack(currentTrackIdx + 1, wasPlaying);
     });
+
+    /* Tombol Panah Naik-Turun */
+    const setCollapsed = (collapsed) => {
+      document.body.classList.toggle("sa-dock-collapsed", collapsed);
+    };
+
+    collapseBtn.addEventListener("click", () => setCollapsed(true));
+    restoreBtn.addEventListener("click", () => setCollapsed(false));
 
     loadTrack(0, false);
   }
 
   /* ---------------------------------------------------------
-     2. GARIS PROGRES BACAAN & MODE TEATER FOKUS
+     3. GARIS PROGRES BACAAN DI PALING ATAS
      --------------------------------------------------------- */
-  function initReadingProgressAndZen() {
+  function initReadingProgress() {
     const progressBar = document.createElement("div");
     progressBar.id = "sa-reading-progress";
     document.body.appendChild(progressBar);
@@ -164,33 +298,10 @@
     };
     window.addEventListener("scroll", updateProgress, { passive: true });
     updateProgress();
-
-    const zenBtn = document.createElement("button");
-    zenBtn.id = "sa-zen-toggle";
-    zenBtn.type = "button";
-    zenBtn.textContent = "✦ Mode Fokus";
-    document.body.appendChild(zenBtn);
-
-    const toggleZen = () => {
-      const active = document.body.classList.toggle("sa-zen-mode");
-      zenBtn.textContent = active ? "✕ Keluar Fokus" : "✦ Mode Fokus";
-    };
-
-    zenBtn.addEventListener("click", toggleZen);
-    window.addEventListener("keydown", (e) => {
-      if (
-        e.key.toLowerCase() === "f" &&
-        !["INPUT", "TEXTAREA", "SELECT"].includes(
-          document.activeElement?.tagName,
-        )
-      ) {
-        toggleZen();
-      }
-    });
   }
 
   /* ---------------------------------------------------------
-     3. KANVAS KUNANG-KUNANG & BINTANG JATUH INTERAKTIF
+     4. KANVAS KUNANG-KUNANG & BINTANG JATUH INTERAKTIF
      --------------------------------------------------------- */
   function initStarlightCanvas() {
     const canvas = document.createElement("canvas");
@@ -222,7 +333,6 @@
       r: Math.random() * 2 + 0.8,
       vx: (Math.random() - 0.5) * 0.35,
       vy: -Math.random() * 0.35 - 0.1,
-      alpha: Math.random(),
       phase: Math.random() * Math.PI * 2,
     }));
 
@@ -294,7 +404,7 @@
   }
 
   /* ---------------------------------------------------------
-     4. KARTU KUTIPAN SIAP UNDUH (CANVAS PNG GENERATOR)
+     5. KARTU KUTIPAN SIAP UNDUH (CANVAS PNG GENERATOR)
      --------------------------------------------------------- */
   function downloadQuoteImage(quoteText) {
     const c = document.createElement("canvas");
@@ -302,7 +412,6 @@
     c.height = 1350;
     const ctx = c.getContext("2d");
 
-    // Latar gradien langit malam
     const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
     bg.addColorStop(0, "#080c18");
     bg.addColorStop(0.5, "#111830");
@@ -310,7 +419,6 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1080, 1350);
 
-    // Taburan bintang lembut
     for (let i = 0; i < 85; i++) {
       ctx.beginPath();
       ctx.arc(
@@ -324,18 +432,15 @@
       ctx.fill();
     }
 
-    // Bingkai emas tipis
     ctx.strokeStyle = "rgba(249, 226, 175, 0.35)";
     ctx.lineWidth = 2;
     ctx.strokeRect(72, 72, 936, 1206);
 
-    // Header seri
     ctx.fillStyle = "#f9e2af";
     ctx.font = "600 26px Georgia, serif";
     ctx.textAlign = "center";
     ctx.fillText("SENANDIKA ADIB • ANTOLOGI SASTRA", 540, 175);
 
-    // Bungkus teks kutipan
     ctx.fillStyle = "#f8f5ec";
     ctx.font = "italic 44px Georgia, serif";
     const words = quoteText.replace(/\s+/g, " ").trim().split(" ");
@@ -359,7 +464,6 @@
       ctx.fillText(line, 540, startY + idx * lineHeight);
     });
 
-    // Footer tanda tangan
     ctx.fillStyle = "rgba(249, 226, 175, 0.78)";
     ctx.font = "400 24px Georgia, serif";
     ctx.fillText("Ditulis dengan sepenuh hati oleh Adib", 540, 1185);
@@ -371,7 +475,7 @@
   }
 
   /* ---------------------------------------------------------
-     5. PEMANTAU OTOMATIS PARAGRAF & KUTIPAN (SILK REVEAL)
+     6. PEMANTAU OTOMATIS PARAGRAF, KUTIPAN & DOCK LAMA
      --------------------------------------------------------- */
   function enhanceDynamicContent() {
     const observer = new IntersectionObserver(
@@ -386,6 +490,8 @@
     );
 
     const scanElements = () => {
+      hideLegacyDockMusic();
+
       document
         .querySelectorAll(
           "main p, article p, blockquote, .chapter-card, .closing-box",
@@ -422,7 +528,7 @@
   }
 
   /* ---------------------------------------------------------
-     6. FESTIVAL LENTERA TERBANG SAAT LIKE / PELITA DIKLIK
+     7. FESTIVAL LENTERA TERBANG SAAT LIKE / PELITA DIKLIK
      --------------------------------------------------------- */
   function releaseLanterns(count = 7) {
     for (let i = 0; i < count; i++) {
@@ -454,9 +560,13 @@
      --------------------------------------------------------- */
   window.addEventListener("DOMContentLoaded", () => {
     initStarlightCanvas();
-    initReadingProgressAndZen();
+    initReadingProgress();
     initMusicAddon();
     enhanceDynamicContent();
     initLanternBurst();
+    setTimeout(() => {
+      hideLegacyDockMusic();
+      syncLegacyAudioSources();
+    }, 250);
   });
 })();

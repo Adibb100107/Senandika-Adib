@@ -1,5 +1,5 @@
 /* =========================================================
-   SENANDIKA ADIB — CINEMATIC LITERARY ADDON (NON-DESTRUCTIVE)
+   SENANDIKA ADIB — CINEMATIC LITERARY ADDON (UNIFIED & SLIDE)
    ========================================================= */
 
 /* 1. Garis Cahaya Progres Bacaan di Paling Atas */
@@ -27,42 +27,138 @@
   opacity: 0.85;
 }
 
-/* 3. Pill Pemutar Lagu "Beranjak Dewasa" + Equalizer */
+/* 3. Pill Pemutar Lagu Tunggal + Tombol Panah Naik-Turun */
 #sa-music-addon {
   position: fixed;
-  bottom: 84px;
+  bottom: 78px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) translateY(0);
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 16px;
+  padding: 7px 12px 7px 15px;
   border-radius: 999px;
-  background: rgba(12, 17, 32, 0.78);
+  background: rgba(12, 17, 32, 0.84);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(249, 226, 175, 0.28);
+  border: 1px solid rgba(249, 226, 175, 0.3);
   box-shadow:
-    0 10px 32px rgba(0, 0, 0, 0.45),
+    0 10px 30px rgba(0, 0, 0, 0.48),
     inset 0 0 16px rgba(249, 226, 175, 0.06);
   color: #f8f5ec;
   font-size: 0.82rem;
   z-index: 950;
-  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  max-width: 92vw;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    border-color 0.25s ease;
+  max-width: 94vw;
 }
 
 #sa-music-addon:hover {
   border-color: rgba(249, 226, 175, 0.65);
-  transform: translateX(-50%) translateY(-2px);
 }
 
+/* Saat mode turun aktif, bilah musik & dock bawah meluncur turun rapi */
+body.sa-dock-collapsed #sa-music-addon {
+  transform: translateX(-50%) translateY(180px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.sa-dock-collapsed .webtoon-dock {
+  transform: translateX(-50%) translateY(140%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease !important;
+}
+
+body.sa-dock-collapsed .bottom-dock,
+body.sa-dock-collapsed .floating-dock,
+body.sa-dock-collapsed .reader-dock,
+body.sa-dock-collapsed nav.dock {
+  transform: translateY(140%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease !important;
+}
+
+/* Tombol Panah Naik-Turun */
+.sa-arrow-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(249, 226, 175, 0.28);
+  background: rgba(249, 226, 175, 0.12);
+  color: #f9e2af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background 0.2s ease,
+    transform 0.25s ease;
+}
+
+.sa-arrow-btn:hover {
+  background: rgba(249, 226, 175, 0.26);
+  transform: translateY(1px);
+}
+
+/* Tombol Panah Mengambang saat Panel Sedang Turun */
+#sa-restore-arrow {
+  position: fixed;
+  bottom: 16px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(12, 17, 32, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(249, 226, 175, 0.38);
+  color: #f9e2af;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 960;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transform: translateY(80px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+body.sa-dock-collapsed #sa-restore-arrow {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#sa-restore-arrow:hover {
+  background: rgba(249, 226, 175, 0.2);
+  transform: translateY(-2px);
+}
+
+/* Equalizer 4 Batang */
 .sa-eq-bars {
   display: inline-flex;
   align-items: flex-end;
   gap: 2.5px;
   height: 14px;
-  width: 16px;
+  width: 15px;
+  flex-shrink: 0;
 }
 
 .sa-eq-bars span {
@@ -106,10 +202,10 @@
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   padding: 0;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -128,6 +224,7 @@
   padding: 3px 9px;
   font-size: 0.72rem;
   cursor: pointer;
+  flex-shrink: 0;
   transition:
     background 0.2s ease,
     color 0.2s ease;
@@ -138,26 +235,27 @@
   color: #f9e2af;
 }
 
-/* Lirik / Bisikan Atmosfer Mengambang saat Lagu Diputar */
+/* Arti / Makna Lagu Melayang saat Diputar */
 #sa-lyric-whisper {
   position: fixed;
-  bottom: 128px;
+  bottom: 122px;
   left: 50%;
   transform: translateX(-50%) translateY(6px);
   font-style: italic;
   font-size: 0.8rem;
   letter-spacing: 0.02em;
-  color: rgba(249, 226, 175, 0.88);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  color: rgba(249, 226, 175, 0.92);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
   opacity: 0;
   pointer-events: none;
   z-index: 940;
   text-align: center;
-  width: 88vw;
-  max-width: 560px;
+  width: 90vw;
+  max-width: 580px;
   transition:
-    opacity 0.8s ease,
-    transform 0.8s ease;
+    opacity 0.7s ease,
+    transform 0.7s ease,
+    bottom 0.42s ease;
 }
 
 #sa-lyric-whisper.visible {
@@ -165,46 +263,12 @@
   transform: translateX(-50%) translateY(0);
 }
 
-/* 4. Tombol Mode Fokus Sinematik (Zen Mode) */
-#sa-zen-toggle {
-  position: fixed;
-  top: 76px;
-  right: 20px;
-  z-index: 950;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: rgba(14, 19, 36, 0.72);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(248, 245, 236, 0.82);
-  font-size: 0.76rem;
-  cursor: pointer;
-  transition: all 0.25s ease;
+/* Jika bilah diturunkan tapi lagu tetap menyala, arti lagu turun manis ke bawah */
+body.sa-dock-collapsed #sa-lyric-whisper {
+  bottom: 20px;
 }
 
-#sa-zen-toggle:hover {
-  border-color: #f9e2af;
-  color: #f9e2af;
-}
-
-body.sa-zen-mode header,
-body.sa-zen-mode nav,
-body.sa-zen-mode .bottom-dock,
-body.sa-zen-mode .floating-dock,
-body.sa-zen-mode #sa-music-addon {
-  opacity: 0.08 !important;
-  transition: opacity 0.4s ease;
-}
-
-body.sa-zen-mode header:hover,
-body.sa-zen-mode nav:hover,
-body.sa-zen-mode .bottom-dock:hover,
-body.sa-zen-mode .floating-dock:hover,
-body.sa-zen-mode #sa-music-addon:hover {
-  opacity: 1 !important;
-}
-
-/* 5. Animasi Kemunculan Sutra & Kilau Kaca pada Teks Cerita */
+/* 4. Animasi Kemunculan Sutra pada Teks Cerita */
 .sa-silk-item {
   opacity: 0;
   transform: translateY(18px);
@@ -240,7 +304,7 @@ body.sa-zen-mode #sa-music-addon:hover {
   box-shadow: 0 4px 16px rgba(249, 226, 175, 0.2);
 }
 
-/* 6. Partikel Lentera Terbang saat Like / Pelita Dinyalakan */
+/* 5. Partikel Lentera Terbang saat Like / Pelita Dinyalakan */
 .sa-floating-lantern {
   position: fixed;
   bottom: 60px;
@@ -275,18 +339,15 @@ body.sa-zen-mode #sa-music-addon:hover {
 
 @media (max-width: 640px) {
   #sa-music-addon {
-    bottom: 76px;
-    padding: 7px 12px;
+    bottom: 70px;
+    padding: 6px 10px 6px 12px;
+    gap: 7px;
+  }
+  .sa-track-btn {
+    font-size: 0.76rem;
   }
   #sa-lyric-whisper {
-    bottom: 116px;
+    bottom: 112px;
     font-size: 0.74rem;
-  }
-  #sa-zen-toggle {
-    top: auto;
-    bottom: 122px;
-    right: 14px;
-    padding: 6px 10px;
-    font-size: 0.72rem;
   }
 }
