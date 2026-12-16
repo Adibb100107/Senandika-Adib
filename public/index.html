@@ -116,13 +116,14 @@
       </button>
     </nav>
 
-        <!-- PULLUP-SANCTUARY-START -->
+            <!-- PULLUP-SANCTUARY-START -->
     <div id="adib-pullup-dock" class="adib-pullup-dock" aria-label="Makna Lagu & Suasana Baca">
       <div id="adib-pullup-sheet" class="adib-pullup-sheet">
         <div class="pullup-sheet-head">
           <div class="pullup-sheet-badges">
             <span id="bgm-lyric-badge" class="bgm-lyric-badge">? INTRO</span>
             <span id="bgm-lyric-time" class="bgm-lyric-time">0:00 / 0:00</span>
+            <span id="novel-read-eta" class="novel-eta-pill" title="Estimasi sisa waktu baca bab ini">0% &bull; 3 mnt</span>
             <div id="luxury-spectrum-wrap" class="luxury-spectrum-wrap" aria-hidden="true"></div>
           </div>
           <div class="bgm-lyric-actions">
@@ -132,32 +133,24 @@
         </div>
 
         <p id="bgm-lyric-line" class="bgm-lyric-line">Menunggu alunan nada pertama...</p>
-        <p id="bgm-lyric-meaning" class="bgm-lyric-meaning">Tekan tombol musik di bawah untuk mulai menyimak makna tiap bait.</p>
+        <p id="bgm-lyric-meaning" class="bgm-lyric-meaning">Tekan tombol musik di bawah untuk menyimak makna tiap bait.</p>
 
         <div id="bgm-lyric-progress" class="bgm-lyric-progress" title="Klik untuk lompat ke detik lagu">
           <div id="bgm-lyric-progress-fill"></div>
         </div>
 
         <div class="pullup-tools-grid">
-          <button type="button" id="luxury-weather-btn" class="pullup-tool-chip" title="Ganti Cuaca Latar">
+          <button type="button" id="sp-zen-focus-btn" class="pullup-tool-chip" title="Sembunyikan bilah ke bawah agar fokus membaca">
+            <span>&#9673;</span>
+            <span id="sp-zen-focus-label">Mode Fokus</span>
+          </button>
+          <button type="button" id="novel-theme-btn" class="pullup-tool-chip" title="Ganti suasana kertas baca">
+            <span>&#9789;</span>
+            <span id="novel-theme-label">Kertas: Malam</span>
+          </button>
+          <button type="button" id="luxury-weather-btn" class="pullup-tool-chip" title="Ganti cuaca latar">
             <span id="luxury-weather-icon">&#10022;</span>
-            <span id="luxury-weather-label">Suasana: Bawaan</span>
-          </button>
-          <button type="button" id="sp-ambient-cycle-btn" class="pullup-tool-chip" title="Suara Alam Latar">
-            <span>&#127783;</span>
-            <span id="sp-ambient-label">Alam: Mati</span>
-          </button>
-          <button type="button" id="luxury-quote-open-btn" class="pullup-tool-chip pullup-tool-gold" title="Buat Kartu Kutipan HD">
-            <span>&#10077;</span>
-            <span>Kartu Kutipan</span>
-          </button>
-          <button type="button" id="sp-bookmark-btn" class="pullup-tool-chip" title="Tandai Bab Ini">
-            <span id="sp-bookmark-icon">&#9734;</span>
-            <span id="sp-bookmark-label">Tandai</span>
-          </button>
-          <button type="button" id="sp-search-btn" class="pullup-tool-chip" title="Cari Cerita (Ctrl+K)">
-            <span>&#128269;</span>
-            <span>Cari</span>
+            <span id="luxury-weather-label">Cuaca: Bawaan</span>
           </button>
         </div>
       </div>
@@ -166,7 +159,7 @@
         <span class="pullup-note-dot">&#9834;</span>
         <div class="pullup-pill-text">
           <strong id="pullup-pill-title">Lana Del Rey</strong>
-          <span id="pullup-pill-preview">Intro instrumental mengalun pelan...</span>
+          <span id="pullup-pill-preview">Ketuk lagu di bawah atau tarik panah ke atas...</span>
         </div>
         <span class="pullup-pill-tag">&#128214; Makna</span>
         <button type="button" id="adib-pullup-toggle" class="pullup-arrow-btn" aria-label="Buka atau tutup makna lagu">&#9650;</button>
@@ -176,41 +169,10 @@
     <canvas id="luxury-weather-canvas" aria-hidden="true"></canvas>
     <div id="sanctuary-aurora-glow" class="sanctuary-aurora-glow" aria-hidden="true"></div>
 
-    <button type="button" id="luxury-selection-pop" class="luxury-selection-pop hidden">
-      &#10022; Jadikan Kartu Kutipan
+    <!-- Pil Stabilo Kalimat Favorit (muncul hanya saat kalimat diblok) -->
+    <button type="button" id="novel-highlight-pop" class="novel-highlight-pop hidden">
+      &#9998; Tandai Kalimat
     </button>
-
-    <div id="luxury-quote-modal" class="luxury-quote-modal hidden" role="dialog" aria-modal="true" aria-label="Studio Kartu Kutipan">
-      <div class="luxury-quote-card-box">
-        <div class="luxury-quote-head">
-          <div>
-            <span class="luxury-q-eyebrow">EDISI POSTER KUTIPAN HD</span>
-            <h3>Abadikan Baris Cerita</h3>
-          </div>
-          <button type="button" id="luxury-quote-close" class="close-circle-btn" aria-label="Tutup">&times;</button>
-        </div>
-        <div class="luxury-quote-preview-wrap">
-          <canvas id="luxury-quote-canvas" width="1080" height="1350"></canvas>
-        </div>
-        <textarea id="luxury-quote-input" rows="3" maxlength="340" placeholder="Tulis atau ubah kutipan yang ingin diabadikan..."></textarea>
-        <div class="luxury-quote-actions">
-          <button type="button" id="luxury-quote-theme-btn" class="luxury-pill-btn">Tema: Tengah Malam</button>
-          <button type="button" id="luxury-quote-copy-btn" class="luxury-pill-btn">Salin Teks</button>
-          <button type="button" id="luxury-quote-download-btn" class="luxury-pill-btn luxury-pill-gold">Unduh Poster PNG</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="sp-search-modal" class="sp-modal hidden" role="dialog" aria-modal="true" aria-label="Pencarian Cerita">
-      <div class="sp-modal-box">
-        <div class="sp-search-bar">
-          <span>&#128269;</span>
-          <input type="text" id="sp-search-input" placeholder="Ketik kata kunci judul cerita, bab, atau kalimat..." autocomplete="off" />
-          <button type="button" id="sp-search-close" class="sp-mini-x">&times;</button>
-        </div>
-        <div id="sp-search-results" class="sp-search-results"></div>
-      </div>
-    </div>
     <!-- PULLUP-SANCTUARY-END -->
     <audio id="bgm-audio-player" preload="metadata"></audio>
 

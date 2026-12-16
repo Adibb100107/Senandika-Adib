@@ -2836,5 +2836,157 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
   // PULLUP-CLICK-FIX-JS-END
 
+    // NOVEL-LITERARY-SUITE-JS-START
+  (function initNovelLiterarySuite() {
+    // A. Suasana Kertas Novel (Malam -> Hangat Sepia -> Obsidian)
+    const themeBtn = document.getElementById("novel-theme-btn");
+    const themeLabel = document.getElementById("novel-theme-label");
+    const paperModes = [
+      { cls: "", label: "Kertas: Malam" },
+      { cls: "novel-paper-warm", label: "Kertas: Sepia" },
+      { cls: "novel-paper-obsidian", label: "Kertas: Obsidian" },
+    ];
+    let pIdx = Number(localStorage.getItem("adib_novel_paper_idx") || "0") % paperModes.length;
+
+    function applyPaperMode() {
+      document.body.classList.remove("novel-paper-warm", "novel-paper-obsidian");
+      if (paperModes[pIdx].cls) document.body.classList.add(paperModes[pIdx].cls);
+      if (themeLabel) themeLabel.textContent = paperModes[pIdx].label;
+      themeBtn?.classList.toggle("active", pIdx !== 0);
+    }
+    applyPaperMode();
+
+    themeBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pIdx = (pIdx + 1) % paperModes.length;
+      localStorage.setItem("adib_novel_paper_idx", String(pIdx));
+      applyPaperMode();
+    });
+
+    // B. Penghitung Persentase & Sisa Menit Baca Real-Time
+    const etaEl = document.getElementById("novel-read-eta");
+    function updateReadingEta() {
+      if (!etaEl) return;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / docH) * 100))) : 0;
+      const s = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
+      const ch = s?.chapters?.[state.currentIndex];
+      const words = (ch?.paragraphsId || []).join(" ").split(/\s+/).filter(Boolean).length;
+      const totalMin = Math.max(2, Math.ceil(words / 145));
+      const remMin = Math.max(0, Math.ceil(totalMin * (1 - pct / 100)));
+      etaEl.textContent = pct >= 98 ? "Selesai dibaca" : `${pct}% • sisa ~${remMin} mnt`;
+    }
+    window.addEventListener("scroll", updateReadingEta, { passive: true });
+    setTimeout(updateReadingEta, 500);
+
+    // C. Stabilo Catatan Pinggir Pembaca (Tersimpan Permanen per Bab)
+    const HL_STORAGE_KEY = "adib_novel_highlights_v1";
+    const hlPop = document.getElementById("novel-highlight-pop");
+
+    function getHighlightsMap() {
+      try { return JSON.parse(localStorage.getItem(HL_STORAGE_KEY) || "{}"); } catch { return {}; }
+    }
+    function saveHighlightsMap(map) {
+      localStorage.setItem(HL_STORAGE_KEY, JSON.stringify(map));
+    }
+    function getCurrentChapterKey() {
+      const s = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
+      const ch = s?.chapters?.[state.currentIndex];
+      return ch?.id || "";
+    }
+
+    function applySavedHighlightsToStage() {
+      const cid = getCurrentChapterKey();
+      const stage = document.getElementById("chapter-stage");
+      if (!cid || !stage) return;
+      const list = getHighlightsMap()[cid] || [];
+      if (!list.length) return;
+
+      stage.querySelectorAll("p.prose").forEach((p) => {
+        let html = p.innerHTML;
+        list.forEach((phrase) => {
+          if (!phrase || html.includes(`data-hl="${phrase.replace(/"/g, "&quot;")}"`)) return;
+          const idx = html.indexOf(phrase);
+          if (idx !== -1) {
+            const safeAttr = phrase.replace(/"/g, "&quot;");
+            html = html.slice(0, idx) + `<mark class="novel-user-hl" data-hl="${safeAttr}" title="Klik untuk hapus tanda">${phrase}</mark>` + html.slice(idx + phrase.length);
+          }
+        });
+        p.innerHTML = html;
+      });
+    }
+
+    // Pantau perubahan bab di panggung cerita agar stabilo otomatis muncul kembali
+    const stageNode = document.getElementById("chapter-stage");
+    if (stageNode && window.MutationObserver) {
+      const obs = new MutationObserver(() => {
+        applySavedHighlightsToStage();
+        updateReadingEta();
+      });
+      obs.observe(stageNode, { childList: true });
+    }
+
+    document.addEventListener("mouseup", () => {
+      const sel = window.getSelection();
+      const txt = sel ? sel.toString().trim() : "";
+      const anchorEl = sel?.anchorNode?.parentElement;
+      if (txt.length >= 6 && txt.length <= 220 && anchorEl?.closest("#chapter-stage .prose") && hlPop) {
+        const r = sel.getRangeAt(0).getBoundingClientRect();
+        hlPop.style.left = `${Math.min(window.innerWidth - 100, Math.max(100, r.left + r.width / 2))}px`;
+        hlPop.style.top = `${Math.max(55, r.top)}px`;
+        hlPop.dataset.phrase = txt;
+        hlPop.classList.remove("hidden");
+      } else {
+        hlPop?.classList.add("hidden");
+      }
+    });
+
+    hlPop?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const phrase = hlPop.dataset.phrase || "";
+      const cid = getCurrentChapterKey();
+      if (phrase && cid) {
+        const map = getHighlightsMap();
+        map[cid] = map[cid] || [];
+        if (!map[cid].includes(phrase)) map[cid].push(phrase);
+        saveHighlightsMap(map);
+        applySavedHighlightsToStage();
+      }
+      hlPop.classList.add("hidden");
+      window.getSelection()?.removeAllRanges();
+    });
+
+    // Klik stabilo yang sudah ada untuk menghapusnya
+    document.addEventListener("click", (e) => {
+      const mark = e.target.closest("mark.novel-user-hl");
+      if (!mark) return;
+      const phrase = mark.dataset.hl;
+      const cid = getCurrentChapterKey();
+      if (phrase && cid) {
+        const map = getHighlightsMap();
+        map[cid] = (map[cid] || []).filter((item) => item !== phrase);
+        saveHighlightsMap(map);
+        mark.replaceWith(document.createTextNode(mark.textContent || ""));
+      }
+    });
+
+    // D. Pintasan Keyboard Panah Kiri / Kanan untuk Pindah Bab
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "ArrowRight") {
+        const chs = typeof getActiveChapters === "function" ? getActiveChapters() : [];
+        if (state.currentIndex < chs.length - 1 && typeof switchChapter === "function") {
+          switchChapter(state.currentIndex + 1);
+        }
+      } else if (e.key === "ArrowLeft") {
+        if (state.currentIndex > 0 && typeof switchChapter === "function") {
+          switchChapter(state.currentIndex - 1);
+        }
+      }
+    });
+  })();
+  // NOVEL-LITERARY-SUITE-JS-END
+
   initAnthology();
 });

@@ -2448,3 +2448,79 @@ body.theater-focus-mode.focus-peek .luxury-floating-bar {
   min-height: 30px;
 }
 /* PULLUP-CLICK-FIX-END */
+
+/* /* NOVEL-LITERARY-SUITE-START */ */
+.novel-eta-pill {
+  font-size: 0.62rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tema Suasana Baca Novel (Kertas Hangat / Obsidian) */
+body.novel-paper-warm {
+  --bg-color: #161311 !important;
+  --text-primary: #f4ece1 !important;
+  --text-secondary: #c7b9a5 !important;
+  --accent-color: #e6b87d !important;
+}
+body.novel-paper-warm .prose {
+  color: #f2e8da;
+}
+
+body.novel-paper-obsidian {
+  --bg-color: #05070d !important;
+  --text-primary: #eef2ff !important;
+  --text-secondary: #98a2c3 !important;
+}
+
+/* Tipografi & Ritme Sastra Novel */
+.prose {
+  letter-spacing: 0.008em;
+  text-rendering: optimizeLegibility;
+}
+
+.first-paragraph .prose::first-letter {
+  font-size: 4.1rem;
+  line-height: 0.8;
+  padding-top: 0.22rem;
+  padding-right: 0.72rem;
+  text-shadow: 0 4px 22px rgba(249, 226, 175, 0.25);
+}
+
+/* Stabilo Catatan Pinggir Pembaca */
+mark.novel-user-hl {
+  background: linear-gradient(120deg, rgba(249, 226, 175, 0.26), rgba(249, 226, 175, 0.14));
+  color: inherit;
+  border-bottom: 1.5px solid rgba(249, 226, 175, 0.65);
+  border-radius: 4px;
+  padding: 0.04rem 0.22rem;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+mark.novel-user-hl:hover {
+  background: rgba(243, 139, 168, 0.24);
+  border-bottom-color: #f38ba8;
+}
+
+.novel-highlight-pop {
+  position: fixed;
+  transform: translate(-50%, -118%);
+  padding: 0.36rem 0.82rem;
+  border-radius: 999px;
+  background: rgba(13, 18, 34, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(249, 226, 175, 0.5);
+  color: #f9e2af;
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  z-index: 1350;
+}
+.novel-highlight-pop.hidden {
+  display: none !important;
+}
+/* NOVEL-LITERARY-SUITE-END */
