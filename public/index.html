@@ -745,5 +745,67 @@
     <script src="script.js"></script>
 
     <script src="script.js"></script>
-  </body>
+      <!-- Paket Fitur Tambahan: Pencarian, Penanda, Ambient Mixer & Mode Fokus (Additive) -->
+    <div id="sanctuary-plus-root">
+      <div id="sanctuary-aurora-glow" class="sanctuary-aurora-glow" aria-hidden="true"></div>
+
+      <div class="sanctuary-quick-dock" aria-label="Alat Baca Cepat">
+        <button type="button" id="sp-search-btn" class="sp-chip-btn" title="Cari Judul, Bab, atau Kutipan (Ctrl+K)">
+          <span>&#128269;</span><span>Cari</span>
+        </button>
+        <button type="button" id="sp-bookmark-btn" class="sp-chip-btn" title="Simpan Bab Ini ke Penanda">
+          <span id="sp-bookmark-icon">&#9734;</span><span id="sp-bookmark-label">Tandai</span>
+        </button>
+        <button type="button" id="sp-saved-list-btn" class="sp-chip-btn" title="Lihat Daftar Bab Tersimpan">
+          <span>&#128278;</span><span id="sp-saved-count">0</span>
+        </button>
+        <button type="button" id="sp-ambient-btn" class="sp-chip-btn" title="Mixer Suara Alam Ambient">
+          <span>&#127783;</span><span id="sp-ambient-label">Suara Alam</span>
+        </button>
+        <button type="button" id="sp-focus-btn" class="sp-chip-btn" title="Mode Fokus Membaca">
+          <span>&#9673;</span><span>Fokus</span>
+        </button>
+        <span id="sp-read-timer" class="sp-timer-badge" title="Durasi Sesi Membaca">00:00</span>
+      </div>
+
+      <!-- Popover Mixer Suara Alam -->
+      <div id="sp-ambient-popover" class="sp-popover hidden" role="dialog" aria-label="Mixer Suara Alam">
+        <div class="sp-pop-head">
+          <strong>Mixer Suara Alam</strong>
+          <button type="button" id="sp-ambient-close" class="sp-mini-x">&times;</button>
+        </div>
+        <div class="sp-ambient-grid">
+          <button type="button" class="sp-amb-opt active" data-amb="off">Mati</button>
+          <button type="button" class="sp-amb-opt" data-amb="rain">&#127783; Hujan</button>
+          <button type="button" class="sp-amb-opt" data-amb="fire">&#128293; Api Unggun</button>
+          <button type="button" class="sp-amb-opt" data-amb="wind">&#127788; Angin Malam</button>
+        </div>
+        <label class="sp-vol-row">
+          <span>Volume Alam</span>
+          <input type="range" id="sp-ambient-vol" min="0" max="100" value="35" />
+        </label>
+      </div>
+
+      <!-- Popover Daftar Penanda Tersimpan -->
+      <div id="sp-bookmarks-popover" class="sp-popover hidden" role="dialog" aria-label="Penanda Tersimpan">
+        <div class="sp-pop-head">
+          <strong>Bab &amp; Judul Tersimpan</strong>
+          <button type="button" id="sp-bookmarks-close" class="sp-mini-x">&times;</button>
+        </div>
+        <div id="sp-bookmarks-list" class="sp-saved-items"></div>
+      </div>
+
+      <!-- Modal Pencarian Cepat (Ctrl + K) -->
+      <div id="sp-search-modal" class="sp-modal hidden" role="dialog" aria-modal="true" aria-label="Pencarian Cerita">
+        <div class="sp-modal-box">
+          <div class="sp-search-bar">
+            <span>&#128269;</span>
+            <input type="text" id="sp-search-input" placeholder="Ketik kata kunci judul cerita, bab, atau kalimat..." autocomplete="off" />
+            <button type="button" id="sp-search-close" class="sp-mini-x">&times;</button>
+          </div>
+          <div id="sp-search-results" class="sp-search-results"></div>
+        </div>
+      </div>
+    </div>
+</body>
 </html>

@@ -1176,6 +1176,28 @@ app.delete("/api/whispers/:id", async (req, res) => {
   res.json({ whispers: data.whispers });
 });
 
+app.post("/api/sync-snapshot", async (req, res) => {
+  try {
+    const incomingSeries = Array.isArray(req.body?.series) ? req.body.series : null;
+    if (!incomingSeries || incomingSeries.length === 0) {
+      return res.status(400).json({ error: "Data seri kosong." });
+    }
+    const data = await readData();
+    const byId = new Map(data.series.map((s) => [s.id, s]));
+    for (const s of incomingSeries) {
+      if (s && typeof s.id === "string" && typeof s.titleId === "string" && Array.isArray(s.chapters)) {
+        byId.set(s.id, s);
+      }
+    }
+    const merged = Array.from(byId.values());
+    const { data: normalized } = normalizeAnthologyData({ ...data, series: merged });
+    await writeData(normalized);
+    res.json({ series: normalized.series });
+  } catch {
+    res.status(500).json({ error: "Gagal menyinkronkan cadangan." });
+  }
+});
+
 app.get("*", (req, res) => {
   const publicIndex = path.join(__dirname, "public", "index.html");
   if (fs.existsSync(publicIndex)) {

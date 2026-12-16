@@ -2311,5 +2311,413 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+    function initSanctuaryPlusSuite() {
+    const VAULT_KEY = "adib_series_vault_v1";
+    const LAST_SID_KEY = "adib_last_series_id";
+    const LAST_CID_KEY = "adib_last_chapter_id";
+    const BOOKMARKS_KEY = "adib_saved_bookmarks_v1";
+
+    // A. Vault Anti-Hilang Saat Refresh (Kunci Judul Aktif + Cadangan Editan)
+    function saveSeriesVault() {
+      try {
+        if (Array.isArray(state.series) && state.series.length > 0) {
+          localStorage.setItem(VAULT_KEY, JSON.stringify(state.series));
+        }
+        const activeS = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
+        if (activeS?.id) {
+          localStorage.setItem(LAST_SID_KEY, activeS.id);
+          localStorage.setItem("adib_last_series_idx", String(state.currentSeriesIndex));
+          const activeC = activeS.chapters?.[state.currentIndex];
+          if (activeC?.id) {
+            localStorage.setItem(LAST_CID_KEY, activeC.id);
+            localStorage.setItem("adib_last_chapter_idx", String(state.currentIndex));
+          }
+        }
+      } catch {}
+    }
+
+    // Rekam pilihan judul & bab setiap kali diklik agar tidak pernah reset saat refresh
+    document.addEventListener("click", (e) => {
+      const sBtn = e.target.closest(".series-pill-card");
+      if (sBtn) {
+        const idx = Number(sBtn.dataset.sidx);
+        const targetS = state.series[idx];
+        if (targetS?.id) {
+          localStorage.setItem(LAST_SID_KEY, targetS.id);
+          localStorage.setItem("adib_last_series_idx", String(idx));
+          if (targetS.chapters?.[0]?.id) {
+            localStorage.setItem(LAST_CID_KEY, targetS.chapters[0].id);
+          }
+        }
+      }
+      const cBtn = e.target.closest(".drawer-chapter-item");
+      if (cBtn) {
+        setTimeout(saveSeriesVault, 60);
+      }
+    });
+
+    // Simpan otomatis setiap kali admin membuat/mengubah judul atau bab
+    ["series-composer-form", "chapter-composer-form"].forEach((formId) => {
+      document.getElementById(formId)?.addEventListener("submit", () => {
+        setTimeout(() => {
+          saveSeriesVault();
+          if (Array.isArray(state.series) && state.series.length > 0) {
+            fetch("/api/sync-snapshot", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ series: state.series }),
+            }).catch(() => {});
+          }
+        }, 700);
+      });
+    });
+
+    // Pulihkan judul & bab terakhir + gabungkan cadangan editan setelah initAnthology selesai
+    async function restoreVaultAfterLoad() {
+      let tries = 0;
+      while ((!Array.isArray(state.series) || state.series.length === 0) && tries < 30) {
+        await new Promise((r) => setTimeout(r, 120));
+        tries++;
+      }
+      if (!Array.isArray(state.series) || state.series.length === 0) return;
+
+      try {
+        const rawVault = localStorage.getItem(VAULT_KEY);
+        if (rawVault) {
+          const vaulted = JSON.parse(rawVault);
+          if (Array.isArray(vaulted) && vaulted.length > 0) {
+            const byId = new Map(state.series.map((s) => [s.id, s]));
+            let needsServerSync = false;
+            for (const vs of vaulted) {
+              const cur = byId.get(vs.id);
+              if (!cur || JSON.stringify(cur) !== JSON.stringify(vs)) {
+                byId.set(vs.id, vs);
+                needsServerSync = true;
+              }
+            }
+            state.series = Array.from(byId.values());
+            if (needsServerSync) {
+              fetch("/api/sync-snapshot", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ series: state.series }),
+              }).catch(() => {});
+            }
+          }
+        }
+      } catch {}
+
+      const savedSid = localStorage.getItem(LAST_SID_KEY);
+      const savedCid = localStorage.getItem(LAST_CID_KEY);
+      if (savedSid) {
+        const foundSIdx = state.series.findIndex((s) => s.id === savedSid);
+        if (foundSIdx >= 0) {
+          state.currentSeriesIndex = foundSIdx;
+          localStorage.setItem("adib_last_series_idx", String(foundSIdx));
+          const chs = state.series[foundSIdx].chapters || [];
+          if (savedCid) {
+            const foundCIdx = chs.findIndex((c) => c.id === savedCid);
+            if (foundCIdx >= 0) {
+              state.currentIndex = foundCIdx;
+              localStorage.setItem("adib_last_chapter_idx", String(foundCIdx));
+            }
+          }
+        }
+      }
+
+      if (typeof renderSeriesSelector === "function") renderSeriesSelector();
+      if (typeof renderDrawerList === "function") renderDrawerList();
+      if (typeof renderActiveChapter === "function") renderActiveChapter();
+      saveSeriesVault();
+      refreshBookmarkUI();
+    }
+    restoreVaultAfterLoad();
+
+    // Tambah tombol Ekspor / Impor Cadangan JSON di Studio Admin
+    const tabSeries = document.getElementById("tab-series");
+    if (tabSeries && !document.getElementById("sp-vault-bar")) {
+      const bar = document.createElement("div");
+      bar.id = "sp-vault-bar";
+      bar.className = "sp-vault-bar";
+      bar.innerHTML = `
+        <button type="button" id="sp-export-json-btn" class="sp-chip-btn">&#11015; Unduh Cadangan (.json)</button>
+        <label class="sp-chip-btn" style="cursor:pointer;">
+          &#11014; Pulihkan Cadangan (.json)
+          <input type="file" id="sp-import-json-input" accept=".json" hidden />
+        </label>
+      `;
+      tabSeries.appendChild(bar);
+
+      document.getElementById("sp-export-json-btn")?.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), series: state.series }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `cadangan-senandika-adib-${Date.now()}.json`;
+        a.click();
+      });
+
+      document.getElementById("sp-import-json-input")?.addEventListener("change", async (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const imported = Array.isArray(parsed) ? parsed : parsed.series;
+          if (!Array.isArray(imported) || imported.length === 0) return;
+          state.series = imported;
+          saveSeriesVault();
+          await fetch("/api/sync-snapshot", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ series: state.series }),
+          });
+          if (typeof renderSeriesSelector === "function") renderSeriesSelector();
+          if (typeof renderDrawerList === "function") renderDrawerList();
+          if (typeof renderActiveChapter === "function") renderActiveChapter();
+          alert("Cadangan cerita berhasil dipulihkan!");
+        } catch {
+          alert("File cadangan tidak valid.");
+        }
+      });
+    }
+
+    // B. Pencarian Cepat Cerita & Kutipan (Ctrl + K)
+    const searchModal = document.getElementById("sp-search-modal");
+    const searchInput = document.getElementById("sp-search-input");
+    const searchResults = document.getElementById("sp-search-results");
+
+    function renderSearchHits(q) {
+      if (!searchResults) return;
+      const term = (q || "").trim().toLowerCase();
+      const hits = [];
+      (state.series || []).forEach((s, sIdx) => {
+        (s.chapters || []).forEach((ch, cIdx) => {
+          const hay = [s.titleId, ch.label, ch.titleId, ...(ch.paragraphsId || [])].join(" ").toLowerCase();
+          if (!term || hay.includes(term)) {
+            const snippet = (ch.paragraphsId || []).find((p) => term && p.toLowerCase().includes(term)) || ch.paragraphsId?.[0] || "";
+            hits.push({ sIdx, cIdx, seriesTitle: s.titleId, chLabel: ch.label, chTitle: ch.titleId, snippet });
+          }
+        });
+      });
+
+      searchResults.innerHTML = hits.slice(0, 18).map((h) => `
+        <button type="button" class="sp-search-hit" data-sidx="${h.sIdx}" data-cidx="${h.cIdx}">
+          <small>${escapeHTML(h.seriesTitle)} &bull; ${escapeHTML(h.chLabel)}</small>
+          <strong>${escapeHTML(h.chTitle)}</strong>
+          <p>${escapeHTML(h.snippet.slice(0, 120))}...</p>
+        </button>
+      `).join("") || `<p style="color:var(--text-secondary);font-size:0.8rem;padding:0.5rem;">Tidak ada hasil yang cocok.</p>`;
+
+      searchResults.querySelectorAll(".sp-search-hit").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sIdx = Number(btn.dataset.sidx);
+          const cIdx = Number(btn.dataset.cidx);
+          searchModal?.classList.add("hidden");
+          if (typeof switchSeries === "function") switchSeries(sIdx);
+          setTimeout(() => {
+            if (typeof switchChapter === "function") switchChapter(cIdx);
+            saveSeriesVault();
+          }, 80);
+        });
+      });
+    }
+
+    function openSearch() {
+      searchModal?.classList.remove("hidden");
+      if (searchInput) {
+        searchInput.value = "";
+        renderSearchHits("");
+        setTimeout(() => searchInput.focus(), 40);
+      }
+    }
+    document.getElementById("sp-search-btn")?.addEventListener("click", openSearch);
+    document.getElementById("sp-search-close")?.addEventListener("click", () => searchModal?.classList.add("hidden"));
+    searchModal?.addEventListener("click", (e) => { if (e.target === searchModal) searchModal.classList.add("hidden"); });
+    searchInput?.addEventListener("input", () => renderSearchHits(searchInput.value));
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === "Escape") {
+        searchModal?.classList.add("hidden");
+      }
+    });
+
+    // C. Penanda Halaman & Favorit Pembaca
+    function getBookmarks() {
+      try { return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || "[]"); } catch { return []; }
+    }
+    function saveBookmarks(list) {
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list));
+      refreshBookmarkUI();
+    }
+    function refreshBookmarkUI() {
+      const list = getBookmarks();
+      const countEl = document.getElementById("sp-saved-count");
+      if (countEl) countEl.textContent = String(list.length);
+
+      const activeS = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
+      const activeC = activeS?.chapters?.[state.currentIndex];
+      const isSaved = activeS && activeC && list.some((b) => b.seriesId === activeS.id && b.chapterId === activeC.id);
+      const bmBtn = document.getElementById("sp-bookmark-btn");
+      const bmIcon = document.getElementById("sp-bookmark-icon");
+      const bmLabel = document.getElementById("sp-bookmark-label");
+      bmBtn?.classList.toggle("active", Boolean(isSaved));
+      if (bmIcon) bmIcon.textContent = isSaved ? "?" : "?";
+      if (bmLabel) bmLabel.textContent = isSaved ? "Tersimpan" : "Tandai";
+
+      const listEl = document.getElementById("sp-bookmarks-list");
+      if (listEl) {
+        listEl.innerHTML = list.length ? list.map((b) => `
+          <button type="button" class="sp-saved-card" data-sid="${escapeHTML(b.seriesId)}" data-cid="${escapeHTML(b.chapterId)}">
+            <small>${escapeHTML(b.seriesTitle)} &bull; ${escapeHTML(b.chapterLabel)}</small>
+            <strong>${escapeHTML(b.chapterTitle)}</strong>
+          </button>
+        `).join("") : `<p style="font-size:0.76rem;color:var(--text-secondary);">Belum ada bab yang ditandai.</p>`;
+
+        listEl.querySelectorAll(".sp-saved-card").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sIdx = state.series.findIndex((s) => s.id === btn.dataset.sid);
+            if (sIdx >= 0 && typeof switchSeries === "function") {
+              switchSeries(sIdx);
+              const cIdx = (state.series[sIdx].chapters || []).findIndex((c) => c.id === btn.dataset.cid);
+              if (cIdx >= 0 && typeof switchChapter === "function") {
+                setTimeout(() => switchChapter(cIdx), 80);
+              }
+            }
+            document.getElementById("sp-bookmarks-popover")?.classList.add("hidden");
+          });
+        });
+      }
+    }
+
+    document.getElementById("sp-bookmark-btn")?.addEventListener("click", () => {
+      const activeS = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
+      const activeC = activeS?.chapters?.[state.currentIndex];
+      if (!activeS || !activeC) return;
+      let list = getBookmarks();
+      const idx = list.findIndex((b) => b.seriesId === activeS.id && b.chapterId === activeC.id);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.unshift({ seriesId: activeS.id, seriesTitle: activeS.titleId, chapterId: activeC.id, chapterLabel: activeC.label, chapterTitle: activeC.titleId });
+      saveBookmarks(list);
+    });
+
+    const bmPop = document.getElementById("sp-bookmarks-popover");
+    document.getElementById("sp-saved-list-btn")?.addEventListener("click", () => {
+      refreshBookmarkUI();
+      bmPop?.classList.toggle("hidden");
+      document.getElementById("sp-ambient-popover")?.classList.add("hidden");
+    });
+    document.getElementById("sp-bookmarks-close")?.addEventListener("click", () => bmPop?.classList.add("hidden"));
+
+    // D. Mixer Suara Alam Ambient (Web Audio Synthesizer)
+    let ambCtx = null;
+    let ambNode = null;
+    let ambGain = null;
+    let ambMode = "off";
+
+    function stopAmbient() {
+      if (ambNode) { try { ambNode.stop(); ambNode.disconnect(); } catch {} ambNode = null; }
+    }
+    function startAmbient(mode) {
+      stopAmbient();
+      ambMode = mode;
+      const lbl = document.getElementById("sp-ambient-label");
+      const btn = document.getElementById("sp-ambient-btn");
+      const names = { off: "Suara Alam", rain: "Hujan", fire: "Api Unggun", wind: "Angin Malam" };
+      if (lbl) lbl.textContent = names[mode] || "Suara Alam";
+      btn?.classList.toggle("active", mode !== "off");
+      if (mode === "off") return;
+
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ambCtx) ambCtx = new AC();
+      if (ambCtx.state === "suspended") ambCtx.resume();
+
+      const bufSize = ambCtx.sampleRate * 2;
+      const buffer = ambCtx.createBuffer(1, bufSize, ambCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        if (mode === "rain") {
+          data[i] = white * 0.28;
+        } else if (mode === "wind") {
+          lastOut = (lastOut + 0.02 * white) / 1.02;
+          data[i] = lastOut * 2.4;
+        } else {
+          lastOut = (lastOut + 0.05 * white) / 1.05;
+          const crackle = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.7 : 0;
+          data[i] = lastOut * 1.4 + crackle;
+        }
+      }
+
+      const src = ambCtx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+
+      const filter = ambCtx.createBiquadFilter();
+      filter.type = mode === "rain" ? "bandpass" : "lowpass";
+      filter.frequency.value = mode === "rain" ? 1100 : mode === "wind" ? 340 : 620;
+
+      ambGain = ambCtx.createGain();
+      const volSlider = document.getElementById("sp-ambient-vol");
+      ambGain.gain.value = ((Number(volSlider?.value) || 35) / 100) * 0.28;
+
+      src.connect(filter);
+      filter.connect(ambGain);
+      ambGain.connect(ambCtx.destination);
+      src.start();
+      ambNode = src;
+    }
+
+    const ambPop = document.getElementById("sp-ambient-popover");
+    document.getElementById("sp-ambient-btn")?.addEventListener("click", () => {
+      ambPop?.classList.toggle("hidden");
+      bmPop?.classList.add("hidden");
+    });
+    document.getElementById("sp-ambient-close")?.addEventListener("click", () => ambPop?.classList.add("hidden"));
+    document.querySelectorAll(".sp-amb-opt").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        document.querySelectorAll(".sp-amb-opt").forEach((o) => o.classList.remove("active"));
+        opt.classList.add("active");
+        startAmbient(opt.dataset.amb);
+      });
+    });
+    document.getElementById("sp-ambient-vol")?.addEventListener("input", (e) => {
+      if (ambGain && ambCtx) {
+        ambGain.gain.setTargetAtTime(((Number(e.target.value) || 0) / 100) * 0.28, ambCtx.currentTime, 0.05);
+      }
+    });
+
+    // E. Mode Fokus Sinematik & Penghitung Durasi Baca
+    const focusBtn = document.getElementById("sp-focus-btn");
+    let peekTimeout = null;
+    focusBtn?.addEventListener("click", () => {
+      const on = document.body.classList.toggle("theater-focus-mode");
+      focusBtn.classList.toggle("active", on);
+    });
+    ["mousemove", "touchstart"].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (!document.body.classList.contains("theater-focus-mode")) return;
+        document.body.classList.add("focus-peek");
+        clearTimeout(peekTimeout);
+        peekTimeout = setTimeout(() => document.body.classList.remove("focus-peek"), 1800);
+      }, { passive: true });
+    });
+
+    let readSec = 0;
+    const timerEl = document.getElementById("sp-read-timer");
+    setInterval(() => {
+      if (document.hidden) return;
+      readSec++;
+      if (timerEl) {
+        const m = Math.floor(readSec / 60);
+        const s = readSec % 60;
+        timerEl.textContent = `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
+      }
+    }, 1000);
+  }
+  initSanctuaryPlusSuite();
+
   initAnthology();
 });
