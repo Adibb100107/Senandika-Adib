@@ -2165,6 +2165,17 @@ document.addEventListener("DOMContentLoaded", () => {
       ],
       tempoMs: 2800,
     },
+    {
+      label: "Beranjak Dewasa",
+      src: "/audio/beranjak-dewasa.mp3",
+      chords: [
+        [196.0, 246.94, 293.66, 392.0],
+        [146.83, 220.0, 293.66, 369.99],
+        [164.81, 246.94, 329.63, 392.0],
+        [130.81, 261.63, 329.63, 392.0],
+      ],
+      tempoMs: 3200,
+    },
   ];
   const soundToggle = document.getElementById("sound-toggle");
   const bgmSwitchBtn = document.getElementById("bgm-switch-btn");
