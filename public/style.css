@@ -2411,3 +2411,40 @@ body.theater-focus-mode.focus-peek .luxury-floating-bar {
   color: var(--text-secondary);
 }
 /* PULLUP-SANCTUARY-CSS-END */
+
+/* /* PULLUP-CLICK-FIX-START */ */
+#luxury-weather-canvas,
+.sanctuary-aurora-glow {
+  pointer-events: none !important;
+}
+
+.adib-pullup-dock {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 4.55rem !important;
+  transform: translateX(-50%) !important;
+  width: min(94vw, 560px) !important;
+  z-index: 1005 !important;
+  pointer-events: none;
+}
+
+.adib-pullup-pill {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  position: relative;
+  z-index: 1006 !important;
+}
+
+.adib-pullup-dock.expanded .adib-pullup-sheet {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 1006 !important;
+}
+
+.pullup-arrow-btn {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  min-width: 30px;
+  min-height: 30px;
+}
+/* PULLUP-CLICK-FIX-END */

@@ -2771,5 +2771,70 @@ document.addEventListener("DOMContentLoaded", () => {
   initPullupSanctuary();
   // PULLUP-SANCTUARY-JS-END
 
+    // PULLUP-CLICK-FIX-JS-START
+  (function fixPullupInteraction() {
+    if (Array.isArray(BGM_TRACKS)) {
+      const defaultCues = [
+        [
+          { t: 0, badge: "? INTRO", lyric: "Alunan pembuka mengalir pelan...", meaning: "Menarik napas sejenak sebelum kata-kata pertama diucapkan." },
+          { t: 14, badge: "? BAIT 1", lyric: "Di antara sunyi dan ingatan yang tinggal...", meaning: "Ada perasaan yang tidak perlu tergesa-gesa dijelaskan, cukup dirasakan pelan-pelan." },
+          { t: 38, badge: "? BAIT 2", lyric: "Langkah kecil yang belajar menerima keadaan...", meaning: "Kedewasaan sering lahir dari hal-hal sederhana yang diam-diam kita ikhlaskan." },
+          { t: 68, badge: "? REFF", lyric: "Meski jarak dan waktu terus berjalan...", meaning: "Apa yang tulus selalu menemukan ruang pulangnya sendiri di dalam hati." },
+          { t: 105, badge: "? JEDA", lyric: "Nada-nada lembut menemani halaman berikutnya...", meaning: "Biarkan setiap kalimat dalam cerita ini meresap tanpa beban." },
+          { t: 140, badge: "? AKHIR", lyric: "Perlahan mereda, menyisakan hangat yang tenang...", meaning: "Cerita boleh berlanjut, namun rasa hangatnya tetap tinggal." }
+        ],
+        [
+          { t: 0, badge: "? INTRO", lyric: "Petikan nada hangat memulai suasana...", meaning: "Membuka ruang tenang untuk menyimak baris demi baris cerita." },
+          { t: 12, badge: "? BAIT 1", lyric: "Semua hal rumit terasa lebih ringan saat bersamamu...", meaning: "Kehadiran seseorang yang tepat mampu menenangkan riuh di kepala." },
+          { t: 35, badge: "? REFF", lyric: "Di antara banyak pilihan, pulang selalu mengarah padamu...", meaning: "Bukan tentang tempat yang mewah, melainkan rasa aman saat diterima apa adanya." },
+          { t: 72, badge: "? BAIT 2", lyric: "Kita tumbuh lewat tawa kecil dan percakapan larut malam...", meaning: "Kenangan paling berharga justru dibangun dari momen-momen yang tidak direncanakan." },
+          { t: 115, badge: "? AKHIR", lyric: "Alunan menutup bait dengan senyum yang tenang...", meaning: "Menyimpan rasa syukur atas perjalanan yang sudah sampai di titik ini." }
+        ]
+      ];
+      BGM_TRACKS.forEach((tr, idx) => {
+        if (!Array.isArray(tr.cues) || tr.cues.length === 0) {
+          tr.cues = defaultCues[idx % defaultCues.length];
+        }
+      });
+    }
+
+    const dock = document.getElementById("adib-pullup-dock");
+    const pill = document.getElementById("adib-pullup-pill");
+    const arrowBtn = document.getElementById("adib-pullup-toggle");
+    if (!dock || !pill) return;
+
+    function togglePullup(forceState) {
+      const next = typeof forceState === "boolean" ? forceState : !dock.classList.contains("expanded");
+      dock.classList.toggle("expanded", next);
+      pill.setAttribute("aria-expanded", String(next));
+    }
+
+    // Pastikan klik pada pil atau panah selalu merespons
+    pill.onclick = function (e) {
+      e.stopPropagation();
+      togglePullup();
+    };
+    if (arrowBtn) {
+      arrowBtn.onclick = function (e) {
+        e.stopPropagation();
+        togglePullup();
+      };
+    }
+
+    // Dukungan tarik (drag/swipe) ke atas & bawah memakai mouse maupun sentuhan
+    let startY = null;
+    pill.addEventListener("pointerdown", (e) => {
+      startY = e.clientY;
+    });
+    pill.addEventListener("pointerup", (e) => {
+      if (startY === null) return;
+      const diff = startY - e.clientY;
+      startY = null;
+      if (diff > 18) togglePullup(true);
+      else if (diff < -18) togglePullup(false);
+    });
+  })();
+  // PULLUP-CLICK-FIX-JS-END
+
   initAnthology();
 });
