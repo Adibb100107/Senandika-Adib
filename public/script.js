@@ -2988,5 +2988,67 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
   // NOVEL-LITERARY-SUITE-JS-END
 
+    // ZEN-FOCUS-CLEAN-JS-START
+  (function setupZenFocusClean() {
+    const dock = document.getElementById("adib-pullup-dock");
+    const pill = document.getElementById("adib-pullup-pill");
+    if (!dock) return;
+
+    let focusBtn = document.getElementById("sp-zen-focus-btn");
+    const toolsGrid = document.querySelector(".pullup-tools-grid");
+    if (!focusBtn && toolsGrid) {
+      focusBtn = document.createElement("button");
+      focusBtn.type = "button";
+      focusBtn.id = "sp-zen-focus-btn";
+      focusBtn.className = "pullup-tool-chip";
+      focusBtn.innerHTML = '<span>&#9673;</span><span id="sp-zen-focus-label">Mode Fokus</span>';
+      toolsGrid.prepend(focusBtn);
+    }
+
+    let exitPill = document.getElementById("zen-exit-pill");
+    if (!exitPill) {
+      exitPill = document.createElement("button");
+      exitPill.type = "button";
+      exitPill.id = "zen-exit-pill";
+      exitPill.className = "zen-exit-pill";
+      exitPill.innerHTML = '<span>&#9650;</span><span>Tampilkan Bilah</span>';
+      document.body.appendChild(exitPill);
+    }
+
+    function setZen(on) {
+      document.body.classList.toggle("zen-focus-mode", on);
+      const lbl = document.getElementById("sp-zen-focus-label");
+      if (lbl) lbl.textContent = on ? "Fokus: Aktif" : "Mode Fokus";
+      focusBtn?.classList.toggle("active", on);
+      if (on) {
+        dock.classList.remove("expanded");
+        pill?.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    // Delegasi klik agar tombol Mode Fokus selalu merespons meskipun DOM diperbarui
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("#sp-zen-focus-btn");
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        setZen(!document.body.classList.contains("zen-focus-mode"));
+        return;
+      }
+      if (e.target.closest("#zen-exit-pill")) {
+        e.preventDefault();
+        e.stopPropagation();
+        setZen(false);
+      }
+    }, true);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("zen-focus-mode")) {
+        setZen(false);
+      }
+    });
+  })();
+  // ZEN-FOCUS-CLEAN-JS-END
+
   initAnthology();
 });

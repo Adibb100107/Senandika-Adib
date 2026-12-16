@@ -2524,3 +2524,73 @@ mark.novel-user-hl:hover {
   display: none !important;
 }
 /* NOVEL-LITERARY-SUITE-END */
+
+/* /* ZEN-FOCUS-CLEAN-START */ */
+.glass-nav,
+.webtoon-dock,
+.adib-pullup-dock {
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease !important;
+}
+
+.adib-pullup-dock,
+.adib-pullup-sheet,
+.adib-pullup-pill,
+.pullup-tools-grid,
+.pullup-tool-chip,
+.pullup-arrow-btn {
+  pointer-events: auto !important;
+}
+
+body.zen-focus-mode .glass-nav {
+  transform: translate(-50%, -130%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.zen-focus-mode .webtoon-dock {
+  transform: translate(-50%, 145%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.zen-focus-mode .adib-pullup-dock {
+  transform: translate(-50%, 175%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.zen-focus-mode .story-hero {
+  padding-top: 4.5rem !important;
+}
+
+.zen-exit-pill {
+  position: fixed;
+  bottom: 1.1rem;
+  left: 50%;
+  transform: translate(-50%, 80px);
+  opacity: 0;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.88rem;
+  border-radius: 999px;
+  background: rgba(11, 15, 28, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  z-index: 1025;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+body.zen-focus-mode .zen-exit-pill {
+  transform: translate(-50%, 0);
+  opacity: 0.9;
+  pointer-events: auto;
+}
+/* ZEN-FOCUS-CLEAN-END */
