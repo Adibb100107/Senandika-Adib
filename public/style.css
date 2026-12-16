@@ -2594,3 +2594,23 @@ body.zen-focus-mode .zen-exit-pill {
   pointer-events: auto;
 }
 /* ZEN-FOCUS-CLEAN-END */
+
+/* /* PURE-FOCUS-ONLY-START */ */
+.zen-exit-pill {
+  display: none !important;
+}
+
+body.zen-focus-mode .glass-nav,
+body.zen-focus-mode .webtoon-dock,
+body.zen-focus-mode .adib-pullup-dock,
+body.zen-focus-mode .zen-exit-pill {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.zen-focus-mode .story-hero {
+  padding-top: 4rem !important;
+}
+/* PURE-FOCUS-ONLY-END */
