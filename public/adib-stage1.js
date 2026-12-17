@@ -26,7 +26,7 @@
       match: "seharusnya berjalan seperti malam-malam biasa",
       label: "Catatan Penulis",
       title: "Contoh Catatan Pinggir",
-      note: "Titik emas ini menandai kalimat dengan cerita di baliknya. Ubah atau tambah catatanmu di bagian ADIB_STAGE1_NOTES pada file adib-stage1.js."
+      note: "Titik emas ini menandai kalimat dengan cerita kecil di baliknya."
     }
   ];
 
@@ -54,7 +54,7 @@
   function normPath(url) {
     try {
       const u = new URL(url, location.href);
-      return u.pathname.replace(/\/+$/, "") || "/";
+      return u.pathname.replace(/\/index\.html$/i, "/").replace(/\/+$/, "") || "/";
     } catch {
       return location.pathname.replace(/\/+$/, "") || "/";
     }
@@ -395,25 +395,48 @@
       const stored = getChapterMap();
       const items = [];
       const seen = new Set();
+      const seenSig = new Set();
+      const canonPath = (p) => String(p || "").replace(/\/index\.html(?=[?#]|$)/i, "/").replace(/\/+$/, "") || "/";
+      const curCanon = canonPath(currentKey);
 
       const addItem = (obj) => {
         if (!obj) return;
-        const k = obj.href ? normPath(obj.href) : obj.title;
-        if (seen.has(k)) return;
+        const rawK = obj.href ? normPath(obj.href) : "";
+        const k = rawK ? canonPath(rawK) : String(obj.title || "").trim().toLowerCase();
+        let st = (rawK && stored[rawK]) || stored[k] || {};
+        Object.keys(stored).forEach((sk) => {
+          const entry = stored[sk];
+          if (!entry) return;
+          const samePath = rawK && canonPath(sk) === k;
+          const sameTitle = obj.title && entry.title &&
+            String(entry.title).trim().toLowerCase() === String(obj.title).trim().toLowerCase() &&
+            Number(entry.num || 0) === Number(obj.num || 0);
+          if (samePath || sameTitle) {
+            st = Object.assign({}, entry, st, {
+              pct: Math.max(st.pct || 0, entry.pct || 0),
+              done: Boolean(st.done || entry.done)
+            });
+          }
+        });
+        const num = obj.num || st.num || items.length + 1;
+        const title = obj.title || st.title || "Bab";
+        const sig = Number(num) + "|" + String(title).trim().toLowerCase();
+        if (seen.has(k) || seenSig.has(sig)) return;
         seen.add(k);
-        const st = stored[k] || {};
+        seenSig.add(sig);
+        const isCur = rawK ? (k === curCanon) : false;
         items.push({
           key: k,
-          num: obj.num || st.num || items.length + 1,
-          title: obj.title || st.title || "Bab",
+          num: num,
+          title: title,
           subtitle: obj.subtitle || st.subtitle || "",
           song: obj.song || st.song || "",
           minutes: obj.minutes || st.minutes || estMinutes,
           href: obj.href || st.href || "",
           mood: obj.mood || "",
-          pct: k === currentKey ? Math.max(st.pct || 0, currentPct) : (st.pct || 0),
+          pct: isCur ? Math.max(st.pct || 0, currentPct) : (st.pct || 0),
           done: Boolean(st.done),
-          isCurrent: k === currentKey
+          isCurrent: isCur
         });
       };
 
@@ -519,6 +542,12 @@
             return;
           }
           if (ch.href) {
+            const tgt = new URL(ch.href, location.href).pathname.replace(/\/index\.html$/i, "/").replace(/\/+$/, "") || "/";
+            const cur = location.pathname.replace(/\/index\.html$/i, "/").replace(/\/+$/, "") || "/";
+            if (tgt === cur) {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              return;
+            }
             triggerInterlude("Membuka Bab " + ch.num, ch.title, () => { location.href = ch.href; }, 820);
           }
         });
@@ -527,6 +556,22 @@
     }
 
     function setChapterDrawerOpen(open) {
+      if (document.getElementById("chapter-drawer") && typeof window.adibOpenDrawer === "function") {
+        chDrawer.classList.remove("open");
+        chBackdrop.classList.remove("open");
+        body.classList.remove("s1-chapters-open");
+        if (open) {
+          const v5d = document.getElementById("v5-studio-drawer");
+          if (v5d && v5d.classList.contains("open")) {
+            const cb = document.getElementById("v5-dw-close");
+            if (cb) cb.click();
+          }
+          window.adibOpenDrawer();
+        } else if (typeof window.adibCloseDrawer === "function") {
+          window.adibCloseDrawer();
+        }
+        return;
+      }
       chDrawer.classList.toggle("open", open);
       chBackdrop.classList.toggle("open", open);
       body.classList.toggle("s1-chapters-open", open);
@@ -559,11 +604,14 @@
         chev.innerHTML = '<polyline points="6 9 12 15 18 9"/>';
         seriesInfo.el.appendChild(chev);
       }
-      seriesInfo.el.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setChapterDrawerOpen(!chDrawer.classList.contains("open"));
-      }, true);
+      // Biarkan klik tombol seri membuka Drawer Rak Judul asli (script.js: #chapter-drawer)
+      if (!document.getElementById("chapter-drawer")) {
+        seriesInfo.el.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setChapterDrawerOpen(!((document.getElementById("chapter-drawer") || chDrawer).classList.contains("open")));
+        }, true);
+      }
     }
 
     const dockEl = document.querySelector(".webtoon-dock");
@@ -582,7 +630,7 @@
           if (target.target === "_blank" || !href || /^#|^javascript:/i.test(href)) return;
           try {
             const dest = new URL(target.href, location.href);
-            if (dest.origin !== location.origin || dest.pathname === location.pathname) return;
+            if (dest.origin !== location.origin || normPath(dest.href) === normPath(location.href)) return;
             e.preventDefault();
             e.stopPropagation();
             triggerInterlude(isNext ? "Bab Berikutnya" : "Bab Sebelumnya", target.getAttribute("title") || target.dataset.title || "Senandika Adib", () => {
@@ -1265,13 +1313,13 @@
         if (notePop.classList.contains("open")) {
           e.preventDefault(); e.stopImmediatePropagation();
           closeNotePop();
-        } else if (chDrawer.classList.contains("open")) {
+        } else if ((document.getElementById("chapter-drawer") || chDrawer).classList.contains("open")) {
           e.preventDefault(); e.stopImmediatePropagation();
           setChapterDrawerOpen(false);
         }
       } else if (k === "b") {
         e.preventDefault(); e.stopImmediatePropagation();
-        setChapterDrawerOpen(!chDrawer.classList.contains("open"));
+        setChapterDrawerOpen(!((document.getElementById("chapter-drawer") || chDrawer).classList.contains("open")));
       } else if (k === "a") {
         e.preventDefault(); e.stopImmediatePropagation();
         setAutoScroll(!autoActive);

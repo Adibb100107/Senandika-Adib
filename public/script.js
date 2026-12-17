@@ -1393,6 +1393,9 @@ document.addEventListener("DOMContentLoaded", () => {
     drawerBackdrop.classList.remove("open");
   }
 
+  window.adibOpenDrawer = openDrawer;
+  window.adibCloseDrawer = closeDrawer;
+
   document.querySelectorAll(".drawer-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document
@@ -2601,9 +2604,9 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fillStyle = th.accent; ctx.font = "600 26px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center";
       ctx.fillText((s?.titleId || "SENANDIKA ADIB").toUpperCase(), W / 2, 165);
       ctx.fillStyle = th.text; ctx.globalAlpha = 0.65; ctx.font = "400 22px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(`${ch?.label || "BAB I"} — ${ch?.titleId || ""}`.slice(0, 48), W / 2, 208); ctx.globalAlpha = 1;
-      const raw = (qInput.value || ch?.quoteId || ch?.paragraphsId?.[0] || "Senandika Adib").replace(/^[“"]|[”"]$/g, "").trim();
-      const text = `“${raw}”`;
+      ctx.fillText(`${ch?.label || "BAB I"} ï¿½ ${ch?.titleId || ""}`.slice(0, 48), W / 2, 208); ctx.globalAlpha = 1;
+      const raw = (qInput.value || ch?.quoteId || ch?.paragraphsId?.[0] || "Senandika Adib").replace(/^[ï¿½"]|[ï¿½"]$/g, "").trim();
+      const text = `ï¿½${raw}ï¿½`;
       ctx.fillStyle = th.text; ctx.font = "italic 50px 'Cormorant Garamond', Georgia, serif";
       const words = text.split(/\s+/), lines = []; let ln = "";
       for (const w of words) {
@@ -2620,7 +2623,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function openQuote(txt) {
       const s = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[0];
       const ch = s?.chapters?.[state.currentIndex] || s?.chapters?.[0];
-      if (qInput) qInput.value = (txt || ch?.quoteId || ch?.paragraphsId?.[0] || "").replace(/^[“"]|[”"]$/g, "").trim().slice(0, 340);
+      if (qInput) qInput.value = (txt || ch?.quoteId || ch?.paragraphsId?.[0] || "").replace(/^[ï¿½"]|[ï¿½"]$/g, "").trim().slice(0, 340);
       qModal?.classList.remove("hidden");
       drawPoster();
     }
@@ -2634,7 +2637,7 @@ document.addEventListener("DOMContentLoaded", () => {
       drawPoster();
     });
     qCopyBtn?.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(`“${qInput.value.trim()}” — Senandika Adib`); qCopyBtn.textContent = "Tersalin!"; setTimeout(() => (qCopyBtn.textContent = "Salin Teks"), 1600); } catch {}
+      try { await navigator.clipboard.writeText(`ï¿½${qInput.value.trim()}ï¿½ ï¿½ Senandika Adib`); qCopyBtn.textContent = "Tersalin!"; setTimeout(() => (qCopyBtn.textContent = "Salin Teks"), 1600); } catch {}
     });
     document.getElementById("luxury-quote-download-btn")?.addEventListener("click", () => {
       if (!qCanvas) return;
@@ -2874,7 +2877,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const words = (ch?.paragraphsId || []).join(" ").split(/\s+/).filter(Boolean).length;
       const totalMin = Math.max(2, Math.ceil(words / 145));
       const remMin = Math.max(0, Math.ceil(totalMin * (1 - pct / 100)));
-      etaEl.textContent = pct >= 98 ? "Selesai dibaca" : `${pct}% • sisa ~${remMin} mnt`;
+      etaEl.textContent = pct >= 98 ? "Selesai dibaca" : `${pct}% ï¿½ sisa ~${remMin} mnt`;
     }
     window.addEventListener("scroll", updateReadingEta, { passive: true });
     setTimeout(updateReadingEta, 500);
