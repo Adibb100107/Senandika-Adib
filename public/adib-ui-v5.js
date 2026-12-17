@@ -199,7 +199,7 @@
         while (w.nextNode()) {
           const val = w.currentNode.nodeValue || "";
           if (/Ketuk lagu|tarik panah ke atas/i.test(val)) {
-            w.currentNode.nodeValue = "Tarik atas \u00B7 Lirik & fokus";
+            w.currentNode.nodeValue = "Tarik ke atas \u00B7 Lirik & fokus";
           }
         }
         pillEl.querySelectorAll("span, div, button").forEach((el) => {

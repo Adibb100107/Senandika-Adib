@@ -655,18 +655,27 @@ html.v5-focus-mode #s1-minimap {
 
 /* Upgrade Bilingual ID & EN: Split View Desktop & Tap-to-Peek Mobile */
 @media (min-width: 960px) {
-  .s1-bilingual-grid {
+  body:not(.mode-id):not(.mode-en) .s1-bilingual-grid {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
     gap: 1.65rem !important;
     align-items: start !important;
   }
-  .s1-bilingual-en-col {
+  body.mode-id .s1-bilingual-grid,
+  body.mode-en .s1-bilingual-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body:not(.mode-id):not(.mode-en) .s1-bilingual-en-col {
     padding-left: 1.15rem !important;
     border-left: 1.5px solid rgba(var(--s1-accent-rgb), 0.28) !important;
     color: var(--s1-pearl) !important;
     font-style: italic;
     opacity: 0.9;
+  }
+  body.mode-en .s1-bilingual-en-col {
+    padding-left: 0 !important;
+    border-left: 0 !important;
   }
 }
 @media (max-width: 959px) {
