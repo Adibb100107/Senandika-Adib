@@ -740,6 +740,10 @@ function findChapterLocation(data, chapterId) {
    API UTAMA ANTOLOGI & MULTI-JUDUL CERITA
    ========================================================= */
 app.get("/api/anthology", async (req, res) => {
+  res.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.set("Pragma", "no-cache");
+  res.set("Expires", "0");
+  res.set("X-Adib-Storage", redis ? "redis" : (process.env.VERCEL ? "tmp-ephemeral" : "local-file"));
   try {
     const data = await readData();
     const firstSeries = data.series[0] || { chapters: [] };

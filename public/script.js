@@ -2082,7 +2082,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function initAnthology() {
     try {
-      const res = await fetch("/api/anthology");
+      const res = await fetch("/api/anthology", { cache: "no-store" });
       if (!res.ok) throw new Error("Server error");
       const data = await res.json();
       state.series = data.series || [];
@@ -2708,7 +2708,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const saved = idx < 0;
       const ic = document.getElementById("sp-bookmark-icon");
       const lb = document.getElementById("sp-bookmark-label");
-      if (ic) ic.textContent = saved ? "?" : "?";
+      if (ic) ic.textContent = saved ? "\u2605" : "\u2606";
       if (lb) lb.textContent = saved ? "Tersimpan" : "Tandai";
     });
 
@@ -2718,7 +2718,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const LAST_CID = "adib_last_chapter_id";
     function saveVault() {
       try {
-        if (Array.isArray(state.series) && state.series.length > 0) localStorage.setItem(VAULT_KEY, JSON.stringify(state.series));
+        localStorage.removeItem(VAULT_KEY);
         const s = typeof getActiveSeries === "function" ? getActiveSeries() : state.series[state.currentSeriesIndex];
         if (s?.id) {
           localStorage.setItem(LAST_SID, s.id);
@@ -2739,7 +2739,6 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById(fid)?.addEventListener("submit", () => {
         setTimeout(() => {
           saveVault();
-          if (state.series?.length) fetch("/api/sync-snapshot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ series: state.series }) }).catch(() => {});
         }, 700);
       });
     });
@@ -2747,14 +2746,7 @@ document.addEventListener("DOMContentLoaded", () => {
       let t = 0;
       while ((!state.series || state.series.length === 0) && t < 30) { await new Promise((r) => setTimeout(r, 120)); t++; }
       if (!state.series?.length) return;
-      try {
-        const v = JSON.parse(localStorage.getItem(VAULT_KEY) || "null");
-        if (Array.isArray(v) && v.length > 0) {
-          const byId = new Map(state.series.map((s) => [s.id, s]));
-          v.forEach((vs) => { if (vs?.id) byId.set(vs.id, vs); });
-          state.series = Array.from(byId.values());
-        }
-      } catch {}
+      try { localStorage.removeItem(VAULT_KEY); } catch {}
       const sid = localStorage.getItem(LAST_SID);
       const cid = localStorage.getItem(LAST_CID);
       if (sid) {
