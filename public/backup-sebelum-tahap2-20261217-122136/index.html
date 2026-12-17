@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Senandika Adib — Ruang Tulis &amp; Antologi Cerita</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+
+    <link rel="stylesheet" href="./adib-ui-v5.css?v=20261217112249">
+    <link rel="stylesheet" href="./adib-stage1.css?v=20261217115846">
+</head>
+  <body class="mode-id font-serif-mode size-md">
+    <div id="vanta-bg" aria-hidden="true"></div>
+    <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+
+    <div id="cursor-glow" aria-hidden="true"></div>
+    <div id="cursor-ring" aria-hidden="true"></div>
+    <div id="reading-progress" aria-hidden="true"></div>
+
+    <!-- Navigasi Atas -->
+    <header class="glass-nav">
+      <button
+        id="open-chapters-btn"
+        class="chapters-pill-btn"
+        aria-label="Buka Rak Judul & Daftar Bab"
+      >
+        <span class="brand-dot"></span>
+        <span id="nav-series-title">SENANDIKA ADIB</span>
+        <span id="chapter-count-badge" class="badge-count">10</span>
+      </button>
+
+      <div class="nav-controls">
+        <div
+          class="reader-tools"
+          role="group"
+          aria-label="Pengaturan Tampilan Baca"
+        >
+          <button
+            id="font-family-btn"
+            class="tool-chip-btn"
+            title="Ganti Jenis Huruf"
+          >
+            Aa Serif
+          </button>
+          <button
+            id="font-dec-btn"
+            class="tool-chip-btn"
+            title="Perkecil Huruf"
+          >
+            A-
+          </button>
+          <button
+            id="font-inc-btn"
+            class="tool-chip-btn"
+            title="Perbesar Huruf"
+          >
+            A+
+          </button>
+        </div>
+
+        <div class="lang-switcher" role="group" aria-label="Pilihan Bahasa">
+          <div id="lang-indicator"></div>
+          <button class="lang-btn active" data-lang="id">ID</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="dual">ID &amp; EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bilah Kontrol Melayang Bawah + Pemutar BGM Lana Del Rey & you! - LANY -->
+    <nav class="webtoon-dock" aria-label="Navigasi Bab & Musik Latar">
+      <button id="dock-prev-btn" class="dock-btn" title="Bab Sebelumnya">
+        &lsaquo; Sebelumnya
+      </button>
+
+      <button
+        id="dock-like-btn"
+        class="dock-btn dock-heart-btn"
+        title="Apresiasi Bab Ini"
+      >
+        <span class="heart-icon">&#9829;</span>
+        <span id="dock-like-count">128</span>
+      </button>
+
+      <button
+        id="dock-autoscroll-btn"
+        class="dock-btn"
+        title="Gulir Baca Otomatis"
+      >
+        <span id="autoscroll-label">&#9654; Gulir</span>
+      </button>
+
+      <div class="bgm-pill-group">
+        <button id="sound-toggle" class="dock-btn" title="Putar / Jeda Musik">
+          <span class="sound-wave"></span>
+          <span id="sound-label" class="sound-label">Lana Del Rey</span>
+        </button>
+        <button
+          id="bgm-switch-btn"
+          class="dock-btn dock-track-switch"
+          title="Ganti Lagu: Lana Del Rey / you! - LANY / Beranjak Dewasa"
+        >
+          &#8644;
+        </button>
+      </div>
+
+      <button
+        id="dock-next-btn"
+        class="dock-btn dock-next-primary"
+        title="Bab Berikutnya"
+      >
+        Lanjut &rsaquo;
+      </button>
+    </nav>
+
+                <!-- PULLUP-SANCTUARY-START -->
+    <div id="adib-pullup-dock" class="adib-pullup-dock" aria-label="Makna Lagu & Mode Baca">
+      <div id="adib-pullup-sheet" class="adib-pullup-sheet">
+        <div class="pullup-sheet-head">
+          <div class="pullup-sheet-badges">
+            <span id="bgm-lyric-badge" class="bgm-lyric-badge">? INTRO</span>
+            <span id="bgm-lyric-time" class="bgm-lyric-time">0:00 / 0:00</span>
+            <span id="novel-read-eta" class="novel-eta-pill">0% &bull; 3 mnt</span>
+          </div>
+          <div class="bgm-lyric-actions">
+            <button type="button" id="bgm-offset-minus" class="bgm-mini-btn" title="Majukan lirik 0.5 detik">-0.5s</button>
+            <button type="button" id="bgm-offset-plus" class="bgm-mini-btn" title="Mundurkan lirik 0.5 detik">+0.5s</button>
+          </div>
+        </div>
+
+        <p id="bgm-lyric-line" class="bgm-lyric-line">Menunggu alunan nada pertama...</p>
+        <p id="bgm-lyric-meaning" class="bgm-lyric-meaning">Tekan tombol musik di bawah untuk menyimak makna tiap bait.</p>
+
+        <div id="bgm-lyric-progress" class="bgm-lyric-progress" title="Klik untuk lompat ke detik lagu">
+          <div id="bgm-lyric-progress-fill"></div>
+        </div>
+
+        <div class="pullup-tools-grid">
+          <button type="button" id="sp-zen-focus-btn" class="pullup-tool-chip" title="Sembunyikan bilah ke bawah agar fokus membaca">
+            <span>&#9673;</span>
+            <span id="sp-zen-focus-label">Mode Fokus</span>
+          </button>
+          <button type="button" id="novel-theme-btn" class="pullup-tool-chip" title="Ganti suasana kertas baca">
+            <span>&#9789;</span>
+            <span id="novel-theme-label">Kertas: Malam</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="adib-pullup-pill" class="adib-pullup-pill" role="button" tabindex="0" aria-expanded="false" title="Tarik atau klik panah untuk melihat makna lagu & mode baca">
+        <span class="pullup-note-dot">&#9834;</span>
+        <div class="pullup-pill-text">
+          <strong id="pullup-pill-title">Lana Del Rey</strong>
+          <span id="pullup-pill-preview">Ketuk lagu di bawah atau tarik panah ke atas...</span>
+        </div>
+        <span class="pullup-pill-tag">&#128214; Makna</span>
+        <button type="button" id="adib-pullup-toggle" class="pullup-arrow-btn" aria-label="Buka atau tutup makna lagu">&#9650;</button>
+      </div>
+    </div>
+    <!-- PULLUP-SANCTUARY-END -->
+    <audio id="bgm-audio-player" preload="metadata"></audio>
+
+    <!-- Laci Rak Judul Cerita, Daftar Bab & Lingkaran Sahabat -->
+    <div id="drawer-backdrop" class="backdrop"></div>
+    <aside id="chapter-drawer" class="chapter-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div>
+          <span class="drawer-eyebrow"
+            >ARSIP TULISAN &bull; JURNAL MALAM ADIB</span
+          >
+          <h2>Senandika Adib</h2>
+        </div>
+        <button
+          id="close-drawer-btn"
+          class="close-circle-btn"
+          aria-label="Tutup"
+        >
+          &times;
+        </button>
+      </div>
+
+      <!-- Rak Judul Cerita (Pilih Buku / Seri) -->
+      <div class="series-rack-box">
+        <span class="series-rack-label">PILIH JUDUL CERITA</span>
+        <div id="series-selector-list" class="series-selector-list"></div>
+      </div>
+
+      <div class="drawer-main-tabs">
+        <button class="drawer-tab-btn active" data-dtab="drawer-episodes-pane">
+          Daftar Bab (<span id="drawer-ep-count">10</span>)
+        </button>
+        <button class="drawer-tab-btn" data-dtab="drawer-cast-pane">
+          Lingkaran Sahabat
+        </button>
+      </div>
+
+      <div id="drawer-episodes-pane" class="drawer-pane">
+        <div id="category-filter-bar" class="filter-pills">
+          <button class="filter-pill active" data-cat="ALL">Semua</button>
+          <button class="filter-pill" data-cat="Percintaan">Percintaan</button>
+          <button class="filter-pill" data-cat="Motivasi">Motivasi</button>
+          <button class="filter-pill" data-cat="Sahabat &amp; Keluarga">
+            Sahabat &amp; Keluarga
+          </button>
+          <button class="filter-pill" data-cat="Doa &amp; Kenangan">
+            Doa &amp; Kenangan
+          </button>
+          <button class="filter-pill" data-cat="Pertemuan Baru">
+            Pertemuan Baru
+          </button>
+        </div>
+        <div id="chapters-list-container" class="drawer-chapters-list"></div>
+      </div>
+
+      <div id="drawer-cast-pane" class="drawer-pane hidden">
+        <div class="cast-list">
+          <div class="cast-card">
+            <div
+              class="cast-avatar"
+              style="background: rgba(122, 162, 247, 0.2); color: #7aa2f7"
+            >
+              AD
+            </div>
+            <div>
+              <h4>
+                Adib
+                <span class="cast-role">Penulis &bull; Perjalanan Pulih</span>
+              </h4>
+              <p>
+                Lelaki yang perlahan meruntuhkan tembok logikanya sendiri demi
+                berani percaya pada cinta dan hari esok.
+              </p>
+            </div>
+          </div>
+          <div class="cast-card">
+            <div
+              class="cast-avatar"
+              style="background: rgba(245, 194, 231, 0.2); color: #f5c2e7"
+            >
+              &#10022;
+            </div>
+            <div>
+              <h4>
+                Dia yang Singgah
+                <span class="cast-role">Pengecualian Indah</span>
+              </h4>
+              <p>
+                Sosok tenang yang datang tanpa janji muluk, namun senyumnya
+                mengacaukan seluruh pertahanan hati Adib.
+              </p>
+            </div>
+          </div>
+          <div class="cast-card">
+            <div
+              class="cast-avatar"
+              style="background: rgba(249, 226, 175, 0.2); color: #f9e2af"
+            >
+              DR
+            </div>
+            <div>
+              <h4>
+                Dira <span class="cast-role">Keluarga &bull; Penenang</span>
+              </h4>
+              <p>
+                Suara paling teduh dan pengingat tulus setiap kali langkah Adib
+                mulai tergesa menghadapi dunia.
+              </p>
+            </div>
+          </div>
+          <div class="cast-card">
+            <div
+              class="cast-avatar"
+              style="background: rgba(249, 226, 175, 0.2); color: #f9e2af"
+            >
+              AU
+            </div>
+            <div>
+              <h4>
+                Aulia <span class="cast-role">Keluarga &bull; Kehangatan</span>
+              </h4>
+              <p>
+                Hadir dengan kepedulian tanpa diminta, membuat setiap obrolan
+                terasa hangat seperti pulang ke rumah.
+              </p>
+            </div>
+          </div>
+          <div class="cast-card">
+            <div
+              class="cast-avatar"
+              style="background: rgba(249, 226, 175, 0.2); color: #f9e2af"
+            >
+              DN
+            </div>
+            <div>
+              <h4>
+                Dion
+                <span class="cast-role"
+                  >Keluarga &bull; Saudara Seperjuangan</span
+                >
+              </h4>
+              <p>
+                Selalu siap pasang badan dan mencairkan suasana bahkan di hari
+                paling runyam sekalipun.
+              </p>
+            </div>
+          </div>
+          <div class="cast-card">
+            <div
+              class="cast-avatar"
+              style="background: rgba(249, 226, 175, 0.2); color: #f9e2af"
+            >
+              EZ
+            </div>
+            <div>
+              <h4>
+                Ezzy
+                <span class="cast-role">Keluarga &bull; Pilar Diskusi</span>
+              </h4>
+              <p>
+                Teman berbagi tawa tanpa topeng dan penguat langkah di kala
+                situasi terasa berat.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Studio Admin Tersembunyi (Multi-Judul & Multi-Bab) -->
+    <div id="writer-backdrop" class="backdrop"></div>
+    <section id="writer-modal" class="writer-modal" aria-hidden="true">
+      <div class="writer-header">
+        <div>
+          <span class="drawer-eyebrow"
+            >RUANG PENULIS &bull; PENGELOLA ANTOLOGI</span
+          >
+          <h2>Meja Tulis Adib</h2>
+        </div>
+        <button
+          id="close-writer-btn"
+          class="close-circle-btn"
+          aria-label="Tutup"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div id="pin-gate" class="pin-gate">
+        <p>
+          Masukkan PIN rahasia penulis untuk mengelola judul cerita, bab, dan
+          doa pembaca:
+        </p>
+        <div class="pin-row">
+          <input
+            type="password"
+            id="author-pin-input"
+            placeholder="Masukkan PIN..."
+            autocomplete="off"
+          />
+          <button id="verify-pin-btn" class="primary-gold-btn">
+            Buka Meja Tulis
+          </button>
+        </div>
+        <p id="pin-error" class="error-text"></p>
+      </div>
+
+      <div id="admin-workspace" class="hidden">
+        <div class="admin-tabs">
+          <button
+            type="button"
+            class="admin-tab-btn active"
+            data-tab="tab-series"
+          >
+            Judul Cerita (<span id="admin-series-count">1</span>)
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tab-editor">
+            Tulis / Edit Bab
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tab-manage">
+            Kelola Bab (<span id="admin-ch-count">10</span>)
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tab-whispers">
+            Moderasi Doa
+          </button>
+          <button type="button" class="admin-tab-btn" data-tab="tab-security">
+            Ganti PIN
+          </button>
+        </div>
+
+        <!-- TAB 1: KELOLA & BUAT JUDUL CERITA (BUKU / SERI) -->
+        <div id="tab-series" class="admin-tab-panel">
+          <form id="series-composer-form" class="composer-form">
+            <input type="hidden" id="editing-series-id" value="" />
+            <div id="series-edit-banner" class="edit-banner hidden">
+              <span>Sedang mengedit Judul Cerita.</span>
+              <button
+                type="button"
+                id="cancel-series-edit-btn"
+                class="mini-outline-btn"
+              >
+                Batal Edit
+              </button>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="series-title-id">Judul Cerita Utama (ID)</label>
+                <input
+                  type="text"
+                  id="series-title-id"
+                  placeholder="Contoh: Di Balik Hujan Bulan Desember"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="series-title-en"
+                  >Judul Cerita (English - Opsional)</label
+                >
+                <input
+                  type="text"
+                  id="series-title-en"
+                  placeholder="Contoh: Beneath the December Rain"
+                />
+              </div>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="series-tagline-id">Sinopsis / Subjudul (ID)</label>
+                <input
+                  type="text"
+                  id="series-tagline-id"
+                  placeholder="Deskripsi singkat tentang cerita ini..."
+                />
+              </div>
+              <div class="field-group">
+                <label for="series-accent">Warna Tema Judul Cerita</label>
+                <select id="series-accent">
+                  <option value="#7aa2f7">Biru Malam Rindu</option>
+                  <option value="#f38ba8">Senja Merah Muda (Romansa)</option>
+                  <option value="#f9e2af">
+                    Emas Hangat (Keluarga &amp; Doa)
+                  </option>
+                  <option value="#a6e3a1">Hijau Teduh (Harapan Baru)</option>
+                  <option value="#cba6f7">Lembayung Refleksi</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="composer-actions" style="margin-bottom: 1.3rem">
+              <span id="series-status" class="form-feedback"></span>
+              <button
+                type="submit"
+                id="submit-series-btn"
+                class="primary-gold-btn"
+              >
+                + Buat Judul Cerita Baru
+              </button>
+            </div>
+          </form>
+
+          <div id="admin-series-manage" class="admin-manage-list"></div>
+        </div>
+
+        <!-- TAB 2: TULIS / EDIT BAB DI DALAM JUDUL CERITA -->
+        <div id="tab-editor" class="admin-tab-panel hidden">
+          <form id="chapter-composer-form" class="composer-form">
+            <input type="hidden" id="editing-chapter-id" value="" />
+            <div id="edit-mode-banner" class="edit-banner hidden">
+              <span>Sedang mengedit bab yang sudah terbit.</span>
+              <button
+                type="button"
+                id="cancel-edit-btn"
+                class="mini-outline-btn"
+              >
+                Batal Edit
+              </button>
+            </div>
+
+            <div class="field-group" style="margin-bottom: 0.9rem">
+              <label for="comp-series-id"
+                >Masukkan Bab Ini ke Judul Cerita:</label
+              >
+              <select id="comp-series-id" required></select>
+            </div>
+
+            <div class="composer-grid-3">
+              <div class="field-group">
+                <label for="comp-label">Label Bab</label>
+                <input
+                  type="text"
+                  id="comp-label"
+                  placeholder="Contoh: BAB I atau BAB XI"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="comp-category">Kategori / Nuansa</label>
+                <select id="comp-category">
+                  <option value="Percintaan">Percintaan</option>
+                  <option value="Motivasi">Motivasi</option>
+                  <option value="Sahabat & Keluarga">
+                    Sahabat &amp; Keluarga
+                  </option>
+                  <option value="Doa & Kenangan">Doa &amp; Kenangan</option>
+                  <option value="Pertemuan Baru">Pertemuan Baru</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="comp-scene-art">Ilustrasi Suasana Bab</label>
+                <select id="comp-scene-art">
+                  <option value="city-night">
+                    Lampu Kota &amp; Jendela Malam
+                  </option>
+                  <option value="rain-cafe">
+                    Gerimis Jendela &amp; Kopi Hangat
+                  </option>
+                  <option value="four-stars">Empat Bintang Sahabat</option>
+                  <option value="paper-lanterns">
+                    Lentera Harapan di Langit Senja
+                  </option>
+                  <option value="sunrise-peak">
+                    Fajar di Puncak Perjalanan
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="comp-mood">Suasana Cahaya 3D</label>
+                <select id="comp-mood">
+                  <option value="#090d1a|#7aa2f7">Biru Malam Rindu</option>
+                  <option value="#1c1118|#f38ba8">
+                    Senja Merah Muda (Romansa)
+                  </option>
+                  <option value="#16130e|#f9e2af">
+                    Emas Hangat (Doa &amp; Keluarga)
+                  </option>
+                  <option value="#0e1618|#a6e3a1">
+                    Hijau Teduh (Harapan Baru)
+                  </option>
+                  <option value="#16111d|#cba6f7">Lembayung Refleksi</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="comp-scene-caption-id"
+                  >Keterangan Ilustrasi (ID)</label
+                >
+                <input
+                  type="text"
+                  id="comp-scene-caption-id"
+                  placeholder="Narasi singkat di bawah ilustrasi..."
+                />
+              </div>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="comp-title-id">Judul Bab (Indonesia)</label>
+                <input
+                  type="text"
+                  id="comp-title-id"
+                  placeholder="Judul bab dalam Bahasa Indonesia"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="comp-title-en"
+                  >Judul Bab (English - Opsional)</label
+                >
+                <input
+                  type="text"
+                  id="comp-title-en"
+                  placeholder="English chapter title"
+                />
+              </div>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="comp-hl-id">Frasa Sorotan Pena (ID)</label>
+                <input
+                  type="text"
+                  id="comp-hl-id"
+                  placeholder="Salin 1 frasa dari cerita untuk ditandai pena..."
+                />
+              </div>
+              <div class="field-group">
+                <label for="comp-hl-en">Frasa Sorotan Pena (EN)</label>
+                <input
+                  type="text"
+                  id="comp-hl-en"
+                  placeholder="Optional English phrase..."
+                />
+              </div>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="comp-body-id"
+                  >Isi Cerita (Pisahkan paragraf dengan Enter)</label
+                >
+                <textarea
+                  id="comp-body-id"
+                  rows="6"
+                  placeholder="Tulis alur cerita panjang di sini..."
+                  required
+                ></textarea>
+              </div>
+              <div class="field-group">
+                <label for="comp-body-en">Terjemahan Inggris (Opsional)</label>
+                <textarea
+                  id="comp-body-en"
+                  rows="6"
+                  placeholder="Write English paragraphs here..."
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="comp-quote-id">Kutipan Puitis (ID)</label>
+                <input
+                  type="text"
+                  id="comp-quote-id"
+                  placeholder="“Kutipan inti bab ini...”"
+                />
+              </div>
+              <div class="field-group">
+                <label for="comp-quote-en">Kutipan Puitis (EN)</label>
+                <input
+                  type="text"
+                  id="comp-quote-en"
+                  placeholder="“Core quote of this chapter...”"
+                />
+              </div>
+            </div>
+
+            <div class="composer-grid-2">
+              <div class="field-group">
+                <label for="comp-closing-id">Pesan Penutup / Doa (ID)</label>
+                <input
+                  type="text"
+                  id="comp-closing-id"
+                  placeholder="Pesan saat pelita akhir bab dibuka..."
+                />
+              </div>
+              <div class="field-group">
+                <label for="comp-closing-en">Pesan Penutup / Doa (EN)</label>
+                <input
+                  type="text"
+                  id="comp-closing-en"
+                  placeholder="Endnote message..."
+                />
+              </div>
+            </div>
+
+            <div class="composer-actions">
+              <span id="composer-status" class="form-feedback"></span>
+              <button
+                type="submit"
+                id="submit-chapter-btn"
+                class="primary-gold-btn"
+              >
+                Terbitkan Bab Baru
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 3: KELOLA URUTAN & HAPUS BAB PER JUDUL CERITA -->
+        <div id="tab-manage" class="admin-tab-panel hidden">
+          <div class="field-group" style="margin-bottom: 0.9rem">
+            <label for="manage-series-filter"
+              >Lihat Daftar Bab dari Judul:</label
+            >
+            <select id="manage-series-filter"></select>
+          </div>
+          <div id="admin-chapters-manage" class="admin-manage-list"></div>
+        </div>
+
+        <div id="tab-whispers" class="admin-tab-panel hidden">
+          <div id="admin-whispers-manage" class="admin-manage-list"></div>
+        </div>
+
+        <div id="tab-security" class="admin-tab-panel hidden">
+          <div class="field-group">
+            <label for="new-pin-input"
+              >PIN Admin Baru (minimal 4 karakter)</label
+            >
+            <div class="pin-row">
+              <input
+                type="password"
+                id="new-pin-input"
+                placeholder="Masukkan PIN baru..."
+              />
+              <button
+                type="button"
+                id="save-new-pin-btn"
+                class="primary-gold-btn"
+              >
+                Simpan PIN
+              </button>
+            </div>
+            <p
+              id="pin-change-status"
+              class="form-feedback"
+              style="margin-top: 0.6rem"
+            ></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panggung Bab Aktif -->
+    <main id="chapter-stage" class="chapter-stage"></main>
+
+    <!-- Ruang Doa Bersama -->
+    <section id="echoes" class="echo-section">
+      <div class="container">
+        <div class="chapter-meta reveal-line">
+          <span class="chapter-num">&#10022;</span>
+          <div class="bilingual-heading">
+            <h2 class="lang-id">Dinding Doa &amp; Harapan Bersama</h2>
+            <h2 class="lang-en">Wall of Shared Prayers &amp; Hopes</h2>
+          </div>
+        </div>
+
+        <div class="lantern-counter-pill reveal-line">
+          <span class="lantern-pulse"></span>
+          <span class="lang-id"
+            ><strong id="lantern-count-id">64</strong> pelita &amp; doa baik
+            telah dinyalakan bersama</span
+          >
+          <span class="lang-en"
+            ><strong id="lantern-count-en">64</strong> lanterns &amp; warm
+            prayers lit together</span
+          >
+        </div>
+
+        <form id="whisper-form" class="whisper-form reveal-line">
+          <div class="form-row">
+            <input
+              type="text"
+              id="whisper-name"
+              maxlength="50"
+              placeholder="Namamu (atau 'Sahabat Malam') / Your name"
+            />
+          </div>
+          <div class="form-row">
+            <textarea
+              id="whisper-message"
+              rows="3"
+              maxlength="320"
+              required
+              placeholder="Titipkan doa terbaik untuk Adib, untuk Dira, Aulia, Dion, Ezzy, atau untuk dirimu sendiri..."
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <span id="form-feedback" class="form-feedback"></span>
+            <button type="submit" class="submit-whisper-btn">
+              <span class="lang-id">Kirim Doa &amp; Jejak</span>
+              <span class="lang-en">Send Prayer &amp; Echo</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="whispers-list" class="whispers-list reveal-line"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>
+        Ditulis dengan sepenuh hati oleh Adib
+        <span id="secret-admin-trigger" class="secret-dot" title="Senandika"
+          >&bull;</span
+        >
+        2026
+      </p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.fog.min.js"></script>
+    <script src="https://unpkg.com/rough-notation/lib/rough-notation.iife.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <script src="script.js"></script>
+
+    <script src="script.js"></script>
+      </div>
+
+    <script src="./adib-ui-v5.js?v=20261217112249" defer></script>
+    <script src="./adib-stage1.js?v=20261217115846" defer></script>
+</body>
+</html>
