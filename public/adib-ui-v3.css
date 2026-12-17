@@ -1,0 +1,581 @@
+/* ADIB LIQUID GLASS UI V3 — Pure ASCII, zero mojibake */
+:root {
+  --v3-pill-bottom: 5.35rem;
+  --v3-dock-w: min(92vw, 548px);
+  --v3-accent: #8fb4ff;
+  --v3-accent-glow: rgba(143, 180, 255, 0.32);
+  --v3-glass-bg: linear-gradient(160deg, rgba(20, 28, 52, 0.66) 0%, rgba(10, 14, 28, 0.78) 100%);
+  --v3-glass-pill: rgba(14, 20, 38, 0.66);
+  --v3-glass-border: rgba(255, 255, 255, 0.13);
+  --v3-pearl: rgba(235, 226, 204, 0.9);
+  --v3-muted: rgba(186, 200, 232, 0.68);
+}
+
+body.novel-paper-warm {
+  --v3-accent: #e7bc82;
+  --v3-accent-glow: rgba(231, 188, 130, 0.28);
+  --v3-glass-bg: linear-gradient(160deg, rgba(34, 26, 20, 0.72) 0%, rgba(18, 14, 10, 0.82) 100%);
+  --v3-glass-pill: rgba(26, 20, 15, 0.72);
+}
+
+body.novel-paper-dusk {
+  --v3-accent: #cfa6ff;
+  --v3-accent-glow: rgba(207, 166, 255, 0.28);
+  --v3-glass-bg: linear-gradient(160deg, rgba(28, 21, 46, 0.72) 0%, rgba(14, 11, 26, 0.82) 100%);
+  --v3-glass-pill: rgba(20, 15, 36, 0.72);
+}
+
+/* Hapus tampilan tackiness sisa 3 mnt & elemen mengganggu */
+#novel-read-eta,
+.novel-eta-pill,
+.v3-hidden-clutter,
+#zen-exit-pill,
+.zen-exit-pill,
+#adib-focus-edge-pill,
+#adib-resume-toast {
+  display: none !important;
+}
+
+/* Aura kaca atmosfer tipis + grain kertas editorial */
+#v3-aura {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(58vw 42vh at 16% 10%, rgba(130, 168, 255, 0.14), transparent 68%),
+    radial-gradient(52vw 44vh at 86% 84%, rgba(176, 146, 255, 0.09), transparent 70%);
+  transition: opacity 0.8s ease;
+}
+body.v3-audio-playing #v3-aura {
+  animation: v3Breathe 6.5s ease-in-out infinite;
+}
+@keyframes v3Breathe {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+#v3-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 190px 190px;
+}
+
+/* Tipografi bacaan makin halus */
+h1, h2, h3, .story-title, .chapter-title {
+  text-wrap: balance;
+}
+.prose, article p, main p {
+  text-wrap: pretty;
+  font-kerning: normal;
+}
+::selection {
+  background: rgba(143, 180, 255, 0.28);
+  color: #ffffff;
+}
+
+/* Posisi dock pull-up selalu rapi di atas webtoon-dock tanpa overlap */
+.v3-dock-root {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: var(--v3-pill-bottom, 5.35rem) !important;
+  transform: translateX(-50%) !important;
+  width: var(--v3-dock-w) !important;
+  max-width: 94vw !important;
+  z-index: 1015 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0.58rem !important;
+  pointer-events: none !important;
+  transition: translate 0.54s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease, scale 0.46s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Sheet / Kartu lirik & kontrol */
+.v3-sheet {
+  position: relative !important;
+  background: var(--v3-glass-bg) !important;
+  backdrop-filter: blur(32px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(175%) !important;
+  border: 1px solid var(--v3-glass-border) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    0 26px 56px -14px rgba(2, 6, 20, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
+  overflow: hidden !important;
+}
+
+/* Kilau moonlight halus di sudut kiri atas kartu */
+.v3-sheet::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -15%;
+  width: 65%;
+  height: 90%;
+  background: radial-gradient(circle, rgba(143, 180, 255, 0.14), transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+.v3-sheet > * {
+  position: relative;
+  z-index: 1;
+}
+
+.v3-dock-root.expanded .v3-sheet,
+.v3-dock-root.open .v3-sheet,
+.v3-dock-root.is-open .v3-sheet {
+  padding: 1.05rem 1.25rem 1.15rem !important;
+}
+
+/* Header kartu: Badge titik bercahaya + Timestamp + kontrol sinkron halus */
+.v3-sheet-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.6rem !important;
+  margin-bottom: 0.78rem !important;
+}
+
+#bgm-lyric-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.42rem !important;
+  padding: 0.22rem 0.68rem !important;
+  border-radius: 999px !important;
+  background: rgba(143, 180, 255, 0.14) !important;
+  border: 1px solid rgba(143, 180, 255, 0.28) !important;
+  color: #b7d0ff !important;
+  font-size: 0.61rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+}
+#bgm-lyric-badge::before {
+  content: "";
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: var(--v3-accent);
+  box-shadow: 0 0 8px var(--v3-accent);
+  flex-shrink: 0;
+}
+body.v3-audio-playing #bgm-lyric-badge::before {
+  animation: v3PulseDot 1.6s ease-in-out infinite;
+}
+@keyframes v3PulseDot {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+#bgm-lyric-time {
+  font-size: 0.66rem !important;
+  font-weight: 500 !important;
+  color: var(--v3-muted) !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0.03em !important;
+}
+
+/* Tombol -0.5s / +0.5s dibikin sangat halus, terang saat di-hover */
+.bgm-lyric-actions,
+.v3-offset-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.28rem !important;
+  opacity: 0.42;
+  transition: opacity 0.25s ease;
+}
+.v3-sheet:hover .bgm-lyric-actions,
+.v3-sheet:hover .v3-offset-group,
+.bgm-lyric-actions:hover {
+  opacity: 0.95;
+}
+
+#bgm-offset-minus,
+#bgm-offset-plus,
+.bgm-mini-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: rgba(220, 230, 255, 0.85) !important;
+  font-size: 0.6rem !important;
+  font-weight: 600 !important;
+  padding: 0.18rem 0.48rem !important;
+  border-radius: 999px !important;
+  cursor: pointer !important;
+  transition: background 0.2s ease, border-color 0.2s ease !important;
+}
+#bgm-offset-minus:hover,
+#bgm-offset-plus:hover,
+.bgm-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Blok Lirik & Makna bak kartu liner-note vinyl */
+#bgm-lyric-line {
+  font-size: 1.12rem !important;
+  line-height: 1.42 !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.005em !important;
+  color: #f4f7ff !important;
+  margin: 0.1rem 0 0 !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+#bgm-lyric-meaning {
+  font-size: 0.78rem !important;
+  line-height: 1.5 !important;
+  color: var(--v3-pearl) !important;
+  margin: 0.38rem 0 0.88rem !important;
+  padding-left: 0.68rem !important;
+  border-left: 2px solid rgba(143, 180, 255, 0.4) !important;
+  font-weight: 400 !important;
+}
+
+/* Progress bar tipis bercahaya */
+#bgm-lyric-progress {
+  position: relative !important;
+  width: 100% !important;
+  height: 3.5px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  overflow: visible !important;
+  margin-bottom: 0.92rem !important;
+  cursor: pointer !important;
+}
+#bgm-lyric-progress-fill {
+  position: relative !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, var(--v3-accent), #d7c7ff) !important;
+  box-shadow: 0 0 12px var(--v3-accent-glow) !important;
+}
+#bgm-lyric-progress-fill::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px var(--v3-accent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+#bgm-lyric-progress:hover #bgm-lyric-progress-fill::after,
+body.v3-audio-playing #bgm-lyric-progress-fill::after {
+  opacity: 1;
+}
+
+/* Baris tombol simetris penuh — nol ruang kosong di kanan */
+.v3-actions-row {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+  gap: 0.52rem !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#sp-zen-focus-btn,
+#novel-theme-btn,
+#adib-fx-btn,
+#adib-sleep-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem !important;
+  width: 100% !important;
+  padding: 0.56rem 0.9rem !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: rgba(238, 243, 255, 0.9) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  cursor: pointer !important;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.2s ease, box-shadow 0.22s ease !important;
+}
+#sp-zen-focus-btn:hover,
+#novel-theme-btn:hover,
+#adib-fx-btn:hover,
+#adib-sleep-btn:hover {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: rgba(143, 180, 255, 0.32) !important;
+  transform: translateY(-1px);
+}
+#sp-zen-focus-btn.active {
+  background: rgba(143, 180, 255, 0.2) !important;
+  border-color: rgba(143, 180, 255, 0.48) !important;
+  box-shadow: 0 0 18px rgba(143, 180, 255, 0.18) !important;
+}
+
+/* Sembunyikan ikon svg lama pada tombol yang diberi ikon SVG CSS presisi */
+.v3-btn-ico svg {
+  display: none !important;
+}
+.v3-btn-ico::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+#sp-zen-focus-btn.v3-btn-ico::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239dbbff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H5a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M21 8V5a2 2 0 0 0-2-2h-3'/%3E%3Cpath d='M3 16v3a2 2 0 0 0 2 2h3'/%3E%3Cpath d='M16 21h3a2 2 0 0 0 2-2v-3'/%3E%3C/svg%3E");
+}
+#novel-theme-btn.v3-btn-ico::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239dbbff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/%3E%3C/svg%3E");
+}
+
+/* Pull-up Pill Elegan (matching Dynamic Island glass) */
+.v3-pill {
+  pointer-events: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  padding: 0.44rem 0.48rem 0.44rem 0.92rem !important;
+  border-radius: 999px !important;
+  background: var(--v3-glass-pill) !important;
+  backdrop-filter: blur(28px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(170%) !important;
+  border: 1px solid var(--v3-glass-border) !important;
+  box-shadow:
+    0 18px 40px -10px rgba(2, 6, 20, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  min-height: 44px !important;
+  touch-action: none !important;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.v3-pill:hover {
+  border-color: rgba(143, 180, 255, 0.3) !important;
+  background: rgba(18, 25, 48, 0.74) !important;
+}
+
+/* Equalizer 3 batang super halus */
+.v3-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  width: 13px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.v3-eq i {
+  display: block;
+  width: 2.5px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--v3-accent);
+  opacity: 0.7;
+}
+body.v3-audio-playing .v3-eq i {
+  opacity: 1;
+  animation: v3Eq 0.9s ease-in-out infinite;
+}
+body.v3-audio-playing .v3-eq i:nth-child(2) { animation-delay: 0.18s; }
+body.v3-audio-playing .v3-eq i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes v3Eq {
+  0%, 100% { height: 3.5px; }
+  50% { height: 12px; }
+}
+
+/* Sembunyikan simbol not/rusak lama di dalam pill */
+.v3-pill-old-icon {
+  display: none !important;
+}
+
+/* Tag Makna di pill */
+.pullup-pill-tag,
+.v3-makna-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.36rem !important;
+  padding: 0.28rem 0.72rem !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: rgba(235, 241, 255, 0.92) !important;
+  font-size: 0.67rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  flex-shrink: 0 !important;
+}
+.v3-makna-tag::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dce6ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E");
+}
+.v3-makna-tag svg {
+  display: none !important;
+}
+
+/* Tombol panah bulat kaca elegan (tidak lagi biru flat keras) */
+.pullup-arrow-btn,
+#adib-pullup-toggle,
+.v3-arrow-btn {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  background: rgba(143, 180, 255, 0.16) !important;
+  border: 1px solid rgba(143, 180, 255, 0.34) !important;
+  color: #dce7ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.25s ease, color 0.25s ease !important;
+}
+.pullup-arrow-btn:hover,
+#adib-pullup-toggle:hover,
+.v3-arrow-btn:hover {
+  background: rgba(143, 180, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+
+/* Upgrade .webtoon-dock agar senada Liquid Glass */
+.webtoon-dock {
+  background: rgba(14, 20, 38, 0.66) !important;
+  backdrop-filter: blur(28px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    0 20px 44px -10px rgba(2, 6, 20, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  transition: translate 0.54s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease, scale 0.46s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Tombol Lanjut > dibuat gradien kaca elegan */
+.webtoon-dock a:last-child,
+.webtoon-dock button:last-child {
+  background: linear-gradient(135deg, #96b8ff 0%, #6d92f0 100%) !important;
+  color: #091022 !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 6px 20px rgba(111, 148, 240, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease !important;
+}
+.webtoon-dock a:last-child:hover,
+.webtoon-dock button:last-child:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(111, 148, 240, 0.42) !important;
+}
+
+.glass-nav {
+  transition: translate 0.54s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease, scale 0.46s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Saat sedang ditarik jari/mouse */
+.v3-dragging {
+  transition: none !important;
+}
+
+/* MODE FOKUS MURNI: semua bilah turun/naik halus, sisa bacaan saja */
+html.v3-focus-mode .glass-nav,
+body.v3-focus-mode .glass-nav {
+  translate: 0 -190% !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html.v3-focus-mode .v3-dock-root,
+body.v3-focus-mode .v3-dock-root,
+html.v3-focus-mode .webtoon-dock,
+body.v3-focus-mode .webtoon-dock {
+  translate: 0 240% !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html.v3-focus-mode #reading-progress,
+body.v3-focus-mode #reading-progress {
+  opacity: 0.28 !important;
+}
+
+/* Garis tipis samar di tepi bawah untuk tarik ke atas keluar Mode Fokus */
+#v3-grip {
+  position: fixed;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1200;
+  transition: opacity 0.45s ease;
+}
+body.v3-focus-mode #v3-grip {
+  opacity: 0.28;
+}
+
+/* Spotlight lembut otomatis saat Mode Fokus aktif */
+body.v3-focus-mode .v3-spot-p {
+  opacity: 0.32;
+  transition: opacity 0.42s ease;
+}
+body.v3-focus-mode .v3-spot-p.v3-spot-near {
+  opacity: 0.62;
+}
+body.v3-focus-mode .v3-spot-p.v3-spot-active {
+  opacity: 1 !important;
+}
+body.v3-focus-mode .v3-spot-p:hover {
+  opacity: 0.9;
+}
+
+/* Toast ultra singkat */
+#v3-toast {
+  position: fixed;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translate(-50%, 10px);
+  padding: 0.36rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(12, 18, 34, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(242, 246, 255, 0.94);
+  font-size: 0.69rem;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1400;
+  transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#v3-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 640px) {
+  .v3-dock-root {
+    width: 94vw !important;
+  }
+  .v3-makna-tag,
+  .pullup-pill-tag {
+    display: none !important;
+  }
+  #bgm-lyric-line {
+    font-size: 1rem !important;
+  }
+}
