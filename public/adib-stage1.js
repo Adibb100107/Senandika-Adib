@@ -471,7 +471,7 @@
         '<div class="s1-stat-pill"><b id="s1-st-pct">0%</b><small>Bab Ini</small></div>' +
       '</div>' +
       '<div class="s1-ch-list" id="s1-ch-list"></div>' +
-      '<div class="s1-ch-note">Daftar bab bisa dilengkapi di <code>ADIB_STAGE1_CHAPTERS</code> dalam file <code>adib-stage1.js</code>. Status baca tersimpan otomatis di perangkatmu.</div>';
+      '<div class="s1-ch-note">Progres baca tersimpan otomatis di perangkat ini.</div>';
     body.appendChild(chDrawer);
     document.getElementById("s1-ch-series-name").textContent = seriesInfo.name;
 

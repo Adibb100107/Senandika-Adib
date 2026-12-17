@@ -1,61 +1,132 @@
 (function () {
   "use strict";
 
-  // Snapshot read-only daftar bab dari adib-stage1.js agar terbaca di admin.html
-  try {
-    if (typeof ADIB_STAGE1_CHAPTERS !== "undefined" && Array.isArray(ADIB_STAGE1_CHAPTERS)) {
-      localStorage.setItem("senandika_adib_stage1_snapshot_v1", JSON.stringify(ADIB_STAGE1_CHAPTERS));
-    }
-  } catch (_) {}
+  var CLEAN_NOTE = "Progres baca tersimpan otomatis di perangkat ini.";
 
-  function checkAdminHash() {
-    if (location.hash && location.hash.indexOf("#/admin") === 0) {
-      window.location.href = "./admin.html";
+  function norm(s) {
+    return String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  function cleanTechnicalNotes(root) {
+    var scope = root || document;
+    var nodes = scope.querySelectorAll("p, div, span, footer, small");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length > 4) continue;
+      var txt = norm(el.textContent);
+      if (txt.indexOf("adib_stage1_chapters") >= 0 && txt.indexOf("adib-stage1.js") >= 0) {
+        el.textContent = CLEAN_NOTE;
+      }
     }
   }
-  window.addEventListener("hashchange", checkAdminHash);
-  checkAdminHash();
 
-  function mountAdminButton() {
-    if (document.getElementById("adib-stage2-admin-btn")) return;
-    var btn = document.createElement("a");
-    btn.id = "adib-stage2-admin-btn";
-    btn.href = "./admin.html";
-    btn.textContent = "Studio Admin";
-    btn.setAttribute("title", "Buka Author Studio (/admin) — Tahap 2");
-    btn.style.cssText = [
-      "position:fixed",
-      "left:16px",
-      "bottom:16px",
-      "z-index:900",
-      "padding:8px 14px",
-      "border-radius:999px",
-      "background:rgba(20,27,46,0.92)",
-      "color:#e2e8f0",
-      "border:1px solid rgba(167,139,250,0.45)",
-      "font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif",
-      "font-size:12px",
-      "font-weight:600",
-      "letter-spacing:0.02em",
-      "text-decoration:none",
-      "box-shadow:0 8px 24px rgba(0,0,0,0.45)",
-      "backdrop-filter:blur(8px)",
-      "transition:border-color .15s,background .15s"
-    ].join(";");
-    btn.addEventListener("mouseenter", function () {
-      btn.style.background = "rgba(46,56,88,0.96)";
-      btn.style.borderColor = "rgba(167,139,250,0.9)";
+  function scoreCard(txt) {
+    if (txt.indexOf("sedang dibaca") >= 0) return 200;
+    if (txt.indexOf("sudah dibaca") >= 0) return 150;
+    var pm = txt.match(/(\d+)\s*%/);
+    if (pm) return parseInt(pm[1], 10);
+    return 0;
+  }
+
+  function dedupeChapterCards() {
+    var all = document.querySelectorAll("div, section, article, aside");
+    var modal = null;
+    for (var i = 0; i < all.length; i++) {
+      var t = norm(all[i].textContent);
+      if (t.indexOf("rak & peta bab") >= 0 && all[i].textContent.length < 4000) {
+        modal = all[i];
+      }
+    }
+    if (!modal) return;
+
+    cleanTechnicalNotes(modal);
+
+    var candidates = modal.querySelectorAll("button, a, div");
+    var groups = {};
+    var order = [];
+
+    for (var j = 0; j < candidates.length; j++) {
+      var card = candidates[j];
+      if (card.dataset && card.dataset.adibDeduped === "1") continue;
+      var rawText = card.textContent || "";
+      if (rawText.length < 15 || rawText.length > 260) continue;
+      var nt = norm(rawText);
+      var babMatch = nt.match(/bab\s*(\d+[a-z]?)/i);
+      if (!babMatch) continue;
+      if (nt.indexOf("mnt") < 0 && nt.indexOf("%") < 0 && nt.indexOf("dibaca") < 0) continue;
+
+      // Pastikan bukan wrapper luar yang membungkus banyak kartu
+      var innerBabCount = (nt.match(/bab\s*\d+/gi) || []).length;
+      if (innerBabCount !== 1) continue;
+
+      var titleEl = card.querySelector("h2, h3, h4, strong, [class*='title']");
+      var titleText = titleEl ? norm(titleEl.textContent) : "";
+      if (!titleText) continue;
+
+      var key = "bab:" + babMatch[1] + "|title:" + titleText;
+      if (!groups[key]) {
+        groups[key] = [];
+        order.push(key);
+      }
+      groups[key].push(card);
+    }
+
+    for (var k = 0; k < order.length; k++) {
+      var list = groups[order[k]];
+      if (list.length < 2) continue;
+
+      // Hanya deduplikasi elemen selevel (bukan parent/child)
+      var topLevel = list.filter(function (el) {
+        return !list.some(function (other) { return other !== el && other.contains(el); });
+      });
+      if (topLevel.length < 2) continue;
+
+      var best = topLevel[0];
+      var bestScore = scoreCard(norm(best.textContent));
+      for (var m = 1; m < topLevel.length; m++) {
+        var sc = scoreCard(norm(topLevel[m].textContent));
+        if (sc > bestScore) {
+          best = topLevel[m];
+          bestScore = sc;
+        }
+      }
+      for (var n = 0; n < topLevel.length; n++) {
+        if (topLevel[n] !== best) {
+          topLevel[n].style.display = "none";
+          topLevel[n].dataset.adibDeduped = "1";
+        }
+      }
+    }
+  }
+
+  function runPolish() {
+    cleanTechnicalNotes(document);
+    dedupeChapterCards();
+    var oldBtn = document.getElementById("adib-stage2-admin-btn");
+    if (oldBtn) oldBtn.remove();
+  }
+
+  var scheduled = false;
+  function schedulePolish() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      runPolish();
     });
-    btn.addEventListener("mouseleave", function () {
-      btn.style.background = "rgba(20,27,46,0.92)";
-      btn.style.borderColor = "rgba(167,139,250,0.45)";
-    });
-    document.body.appendChild(btn);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountAdminButton);
+    document.addEventListener("DOMContentLoaded", function () {
+      runPolish();
+      if (window.MutationObserver && document.body) {
+        new MutationObserver(schedulePolish).observe(document.body, { childList: true, subtree: true });
+      }
+    });
   } else {
-    mountAdminButton();
+    runPolish();
+    if (window.MutationObserver && document.body) {
+      new MutationObserver(schedulePolish).observe(document.body, { childList: true, subtree: true });
+    }
   }
 })();
