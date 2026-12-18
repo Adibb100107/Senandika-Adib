@@ -2179,6 +2179,17 @@ document.addEventListener("DOMContentLoaded", () => {
       ],
       tempoMs: 3200,
     },
+    {
+      label: "Hannah Montana",
+      src: "/audio/hannah-montana.mp3",
+      chords: [
+        [261.63, 329.63, 392.0, 493.88],
+        [220.0, 261.63, 329.63, 392.0],
+        [174.61, 220.0, 261.63, 329.63],
+        [196.0, 246.94, 293.66, 349.23],
+      ],
+      tempoMs: 3000,
+    },
   ];
   const soundToggle = document.getElementById("sound-toggle");
   const bgmSwitchBtn = document.getElementById("bgm-switch-btn");
